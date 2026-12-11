@@ -38,3 +38,22 @@ services:
         /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:29092 --create --if-not-exists --topic signal-commands --partitions 1 --replication-factor 1 &&
         echo "Topic'ler hazir"
     restart: "no"
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:24.8
+    container_name: clickhouse
+    ports:
+      - "8123:8123"
+    environment:
+      CLICKHOUSE_DB: traffic
+      CLICKHOUSE_USER: traffic
+      CLICKHOUSE_PASSWORD: traffic
+    volumes:
+      - clickhouse-data:/var/lib/clickhouse
+    ulimits:
+      nofile:
+        soft: 262144
+        hard: 262144
+
+volumes:
+  clickhouse-data:
