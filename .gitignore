@@ -221,3 +221,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# SUMO simulasyon ciktilari (her calistirmada yeniden olusur)
+sumo/tripinfos.xml
+sumo/stats.xml
+sumo/edgeData.xml

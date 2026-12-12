@@ -39,6 +39,31 @@ services:
         echo "Topic'ler hazir"
     restart: "no"
 
+  spark:
+    image: apache/spark:3.5.3-scala2.12-java17-python3-ubuntu
+    container_name: spark
+    user: root
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+    environment:
+      KAFKA_BOOTSTRAP: kafka:29092
+      TOPIC_RAW: traffic-raw
+      TOPIC_METRICS: traffic-metrics
+      WINDOW_DURATION: 10 seconds
+      WATERMARK_DELAY: 2 seconds
+      TRIGGER_INTERVAL: 2 seconds
+    volumes:
+      - ./spark/app:/opt/app
+      - spark-ivy:/tmp/.ivy2
+    command: >
+      /opt/spark/bin/spark-submit
+      --master local[2]
+      --conf spark.jars.ivy=/tmp/.ivy2
+      --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.3
+      /opt/app/stream_job.py
+    restart: unless-stopped
+
   clickhouse:
     image: clickhouse/clickhouse-server:24.8
     container_name: clickhouse
@@ -73,3 +98,4 @@ services:
 volumes:
   clickhouse-data:
   grafana-data:
+  spark-ivy:
