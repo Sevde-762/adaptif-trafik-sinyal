@@ -1,0 +1,13 @@
+{
+  "default": {
+    "metric": "avg_queue_length",
+    "low_max": 2.0,
+    "high_enter": 6.0,
+    "high_exit": 4.0,
+    "consecutive_windows": 3,
+    "min_control_interval_s": 60,
+    "program_normal": "fixed",
+    "program_high": "high"
+  },
+  "overrides": {}
+}

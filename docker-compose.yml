@@ -75,10 +75,14 @@ services:
       CLICKHOUSE_PASSWORD: traffic
     volumes:
       - clickhouse-data:/var/lib/clickhouse
+      - ./clickhouse/init:/docker-entrypoint-initdb.d
     ulimits:
       nofile:
         soft: 262144
         hard: 262144
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
 
   grafana:
     image: grafana/grafana:11.3.0
