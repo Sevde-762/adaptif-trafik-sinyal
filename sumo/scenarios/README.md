@@ -13,5 +13,8 @@
 - Rastgelelik yalnızca SUMO'nun seed değerine bağlıdır. Aynı seed her zaman aynı trafiği üretir.
 - Deneylerde 1, 2 ve 3 numaralı seed'ler kullanılır. Örnek komut: `sumo -c normal.sumocfg --seed 2`
 
+## Sinyal planları
+Her config, `../tls/signal_plans.add.xml` dosyasını yükler. Simülasyon başladığında üç kavşakta da `fixed` planı aktiftir. Adaptif kontrolde karar servisi, `traci.trafficlight.setProgram(tls_id, "high_main" | "high_side" | "fixed")` çağrısıyla planlar arasında geçiş yapar.
+
 ## Önemli not
 - **Komut satırında `-a` kullanma:** Komut satırında verilen `-a` / `--additional-files` seçeneği, config dosyasındaki additional dosyalarını **değiştirir**, üstüne eklemez. Senaryo 2'deki şerit kapanması bu yüzden kaybolur. Sinyal planı dosyaları config içinde `additional-files` satırına eklenmeli.

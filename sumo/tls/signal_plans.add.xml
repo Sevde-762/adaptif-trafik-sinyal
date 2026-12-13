@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Sinyal planlari (3 kavsak x 3 plan).
+  Tum planlarda devre suresi 90 s ve faz sirasi aynidir; sadece yesil sureleri degisir.
+  Boylece karar servisi planlar arasinda gecis yaptiginda faz numaralari ayni anlama gelir.
+
+  Plan adlari (programID):
+    fixed     : sabit zamanli temel plan, ana ve yan yola esit yesil (39 s / 39 s)
+    high_main : ana yol yogunken, ana yola uzun yesil (57 s / 21 s)
+    high_side : yan yol yogunken, yan yola uzun yesil (21 s / 57 s)
+
+  Kavsaklar ve yollar:
+    GS_1570458616  (ust) : ana = Bagdat Caddesi (faz 2), yan = Kasadar Sokagi (faz 0)
+    GS_1568106160  (alt) : ana = Cetin Emec Bulvari (faz 0), yan = Kasadar Sokagi (faz 2)
+    GS_11781404280 (sag) : ana = Bagdat Caddesi (faz 2), yan = Bahcelerarasi baglantisi (faz 0)
+
+  Sari sureleri (6 s) OSM'den gelen varsayilan plandan alinmistir.
+  SUMO, ayni kavsak icin en son yuklenen plani baslangicta aktif yapar;
+  bu yuzden her kavsakta "fixed" en sona yazilmistir.
+-->
+<additional>
+
+    <!-- ================= GS_1570458616 (ust kavsak) ================= -->
+    <tlLogic id="GS_1570458616" type="static" programID="high_main" offset="0">
+        <phase duration="21" state="GGgGrrrr"/>  <!-- faz 0: Kasadar (yan) yesil -->
+        <phase duration="6"  state="yyyGrrrr"/>
+        <phase duration="57" state="rrrGGGGG"/>  <!-- faz 2: Bagdat (ana) yesil -->
+        <phase duration="6"  state="rrrGyyyy"/>
+    </tlLogic>
+    <tlLogic id="GS_1570458616" type="static" programID="high_side" offset="0">
+        <phase duration="57" state="GGgGrrrr"/>
+        <phase duration="6"  state="yyyGrrrr"/>
+        <phase duration="21" state="rrrGGGGG"/>
+        <phase duration="6"  state="rrrGyyyy"/>
+    </tlLogic>
+    <tlLogic id="GS_1570458616" type="static" programID="fixed" offset="0">
+        <phase duration="39" state="GGgGrrrr"/>
+        <phase duration="6"  state="yyyGrrrr"/>
+        <phase duration="39" state="rrrGGGGG"/>
+        <phase duration="6"  state="rrrGyyyy"/>
+    </tlLogic>
+
+    <!-- ================= GS_1568106160 (alt kavsak) ================= -->
+    <tlLogic id="GS_1568106160" type="static" programID="high_main" offset="0">
+        <phase duration="57" state="GGGrr"/>  <!-- faz 0: Cetin Emec (ana) yesil -->
+        <phase duration="6"  state="yyyrr"/>
+        <phase duration="21" state="rrrGG"/>  <!-- faz 2: Kasadar (yan) yesil -->
+        <phase duration="6"  state="rrryy"/>
+    </tlLogic>
+    <tlLogic id="GS_1568106160" type="static" programID="high_side" offset="0">
+        <phase duration="21" state="GGGrr"/>
+        <phase duration="6"  state="yyyrr"/>
+        <phase duration="57" state="rrrGG"/>
+        <phase duration="6"  state="rrryy"/>
+    </tlLogic>
+    <tlLogic id="GS_1568106160" type="static" programID="fixed" offset="0">
+        <phase duration="39" state="GGGrr"/>
+        <phase duration="6"  state="yyyrr"/>
+        <phase duration="39" state="rrrGG"/>
+        <phase duration="6"  state="rrryy"/>
+    </tlLogic>
+
+    <!-- ================= GS_11781404280 (sag kavsak) ================= -->
+    <tlLogic id="GS_11781404280" type="static" programID="high_main" offset="0">
+        <phase duration="21" state="GGrrrr"/>  <!-- faz 0: Bahcelerarasi (yan) yesil -->
+        <phase duration="6"  state="yyrrrr"/>
+        <phase duration="57" state="rrGGGG"/>  <!-- faz 2: Bagdat (ana) yesil -->
+        <phase duration="6"  state="rryyyy"/>
+    </tlLogic>
+    <tlLogic id="GS_11781404280" type="static" programID="high_side" offset="0">
+        <phase duration="57" state="GGrrrr"/>
+        <phase duration="6"  state="yyrrrr"/>
+        <phase duration="21" state="rrGGGG"/>
+        <phase duration="6"  state="rryyyy"/>
+    </tlLogic>
+    <tlLogic id="GS_11781404280" type="static" programID="fixed" offset="0">
+        <phase duration="39" state="GGrrrr"/>
+        <phase duration="6"  state="yyrrrr"/>
+        <phase duration="39" state="rrGGGG"/>
+        <phase duration="6"  state="rryyyy"/>
+    </tlLogic>
+
+</additional>
