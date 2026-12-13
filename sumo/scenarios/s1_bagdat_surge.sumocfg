@@ -5,6 +5,7 @@
     <input>
         <net-file value="../osm.net.xml.gz"/>
         <route-files value="demand_normal.rou.xml,demand_surge_bagdat.rou.xml"/>
+        <additional-files value="../tls/signal_plans.add.xml"/>
     </input>
     <time>
         <begin value="0"/>
