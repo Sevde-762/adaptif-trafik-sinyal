@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Senaryo 1 ek talebi: Bagdat Caddesi'nde ani talep artisi.
+  1200-2400 s arasinda Turgut Ozal Bulvari'ndan Bagdat Caddesi'ne +600 arac/saat.
+  Etkilenen kavsaklar: GS_11781404280 (sag) ve GS_1570458616 (ust).
+-->
+<routes>
+    <flow id="ek_bagdat_tasli" type="car" begin="1200" end="2400" from="1422691302#0" to="51814977#2" period="exp(0.08333)" departLane="best" departSpeed="max"/>  <!-- 300 arac/saat -->
+    <flow id="ek_bagdat_yazmaci" type="car" begin="1200" end="2400" from="1422691302#0" to="51814986#2" period="exp(0.05556)" departLane="best" departSpeed="max"/>  <!-- 200 arac/saat -->
+    <flow id="ek_bagdat_alinihat" type="car" begin="1200" end="2400" from="1422691302#0" to="696448414#2" period="exp(0.02778)" departLane="best" departSpeed="max"/>  <!-- 100 arac/saat -->
+</routes>

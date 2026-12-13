@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Senaryo 1: Bagdat Caddesi'nde ani talep artisi
+     Calistirma:  sumo-gui -c s1_bagdat_surge.sumocfg   (farkli seed icin komutun sonuna  seed 2  secenegi eklenir, bkz. README) -->
+<sumoConfiguration>
+    <input>
+        <net-file value="../osm.net.xml.gz"/>
+        <route-files value="demand_normal.rou.xml,demand_surge_bagdat.rou.xml"/>
+    </input>
+    <time>
+        <begin value="0"/>
+        <end value="4200"/>
+    </time>
+    <processing>
+        <time-to-teleport value="300"/>
+    </processing>
+    <random_number>
+        <seed value="1"/>
+    </random_number>
+    <report>
+        <no-step-log value="true"/>
+    </report>
+</sumoConfiguration>

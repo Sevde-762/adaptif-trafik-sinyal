@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Normal trafik talebi (tum senaryolarda ortak taban talep).
+  Sure: 0-3600 s. Toplam ~1610 arac/saat.
+  period="exp(x)": araclar Poisson surecine gore rastgele girer (x = arac/saniye).
+  Rastgelelik SUMO'nun seed degerine baglidir; ayni seed = ayni trafik.
+-->
+<routes>
+    <vType id="car" vClass="passenger" speedDev="0.1"/>
+    <flow id="bagdat_tasli" type="car" begin="0" end="3600" from="1422691302#0" to="51814977#2" period="exp(0.05000)" departLane="best" departSpeed="max"/>  <!-- 180 arac/saat -->
+    <flow id="bagdat_yazmaci" type="car" begin="0" end="3600" from="1422691302#0" to="51814986#2" period="exp(0.03333)" departLane="best" departSpeed="max"/>  <!-- 120 arac/saat -->
+    <flow id="bagdat_alinihat" type="car" begin="0" end="3600" from="1422691302#0" to="696448414#2" period="exp(0.02778)" departLane="best" departSpeed="max"/>  <!-- 100 arac/saat -->
+    <flow id="bagdat_turgutozal" type="car" begin="0" end="3600" from="1422691302#0" to="1422691299#0" period="exp(0.01667)" departLane="best" departSpeed="max"/>  <!-- 60 arac/saat -->
+    <flow id="turgutozal_gecis" type="car" begin="0" end="3600" from="1422691302#0" to="139716508" period="exp(0.05556)" departLane="best" departSpeed="max"/>  <!-- 200 arac/saat -->
+    <flow id="cetinemec_turgutozal" type="car" begin="0" end="3600" from="1505133141#0" to="1422691299#0" period="exp(0.15278)" departLane="best" departSpeed="max"/>  <!-- 550 arac/saat -->
+    <flow id="cetinemec_tasli" type="car" begin="0" end="3600" from="1505133141#0" to="51814977#2" period="exp(0.01389)" departLane="best" departSpeed="max"/>  <!-- 50 arac/saat -->
+    <flow id="bahcelerarasi_tasli" type="car" begin="0" end="3600" from="154171411" to="51814977#2" period="exp(0.02222)" departLane="best" departSpeed="max"/>  <!-- 80 arac/saat -->
+    <flow id="bahcelerarasi_turgutozal" type="car" begin="0" end="3600" from="154171411" to="139716508" period="exp(0.01667)" departLane="best" departSpeed="max"/>  <!-- 60 arac/saat -->
+    <flow id="camii_turgutozal" type="car" begin="0" end="3600" from="143566741" to="1422691299#0" period="exp(0.01667)" departLane="best" departSpeed="max"/>  <!-- 60 arac/saat -->
+    <flow id="camii_tasli" type="car" begin="0" end="3600" from="143566741" to="51814977#2" period="exp(0.01111)" departLane="best" departSpeed="max"/>  <!-- 40 arac/saat -->
+    <flow id="kitapci_turgutozal" type="car" begin="0" end="3600" from="143519810#0" to="1422691299#0" period="exp(0.01111)" departLane="best" departSpeed="max"/>  <!-- 40 arac/saat -->
+    <flow id="teyyareci_tasli" type="car" begin="0" end="3600" from="143519816#0" to="51814977#2" period="exp(0.00833)" departLane="best" departSpeed="max"/>  <!-- 30 arac/saat -->
+    <flow id="vukela_turgutozal" type="car" begin="0" end="3600" from="1417489130#0" to="1422691299#0" period="exp(0.01111)" departLane="best" departSpeed="max"/>  <!-- 40 arac/saat -->
+</routes>

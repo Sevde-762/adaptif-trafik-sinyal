@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Senaryo 2 ek talebi: Cetin Emec Bulvari'nda yogun saat.
+  900-2700 s arasinda Cetin Emec Bulvari -> Turgut Ozal Bulvari yonune +1100 arac/saat.
+  closure_cetinemec.add.xml ile birlikte kullanilir.
+-->
+<routes>
+    <flow id="ek_cetinemec_turgutozal" type="car" begin="900" end="2700" from="1505133141#0" to="1422691299#0" period="exp(0.30556)" departLane="best" departSpeed="max"/>  <!-- 1100 arac/saat -->
+</routes>

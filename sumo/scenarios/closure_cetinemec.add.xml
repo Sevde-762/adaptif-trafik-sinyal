@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Senaryo 2: Tek serit kapasite azalmasi.
+  900-2700 s arasinda Cetin Emec Bulvari'nin GS_1568106160 (alt) kavsagina giden
+  kesiminde (edge 139716490) sol serit (139716490_2) trafige kapatilir: 3 serit -> 2 serit.
+-->
+<additional>
+    <rerouter id="kapanma_cetinemec" edges="1505133141#0">
+        <interval begin="900" end="2700">
+            <closingLaneReroute id="139716490_2" disallow="passenger"/>
+        </interval>
+    </rerouter>
+</additional>
