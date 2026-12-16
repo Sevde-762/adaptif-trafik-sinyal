@@ -1,11 +1,14 @@
 """
-sumo-bridge (2. sürüm)
+sumo-bridge (2.1 sürüm)
 - SUMO'yu TraCI ile çalıştırır, her adımda sinyalize kavşakların durumunu
   okuyup traffic-raw topic'ine JSON olarak gönderir.
 - signal-commands topic'ini dinler; gelen plan değiştirme komutlarını
   traci.trafficlight.setProgram ile uygular ve sonucu signal-applied
   topic'ine yazar (uçtan uca gecikme ölçümü için).
 - Simülasyon, SPEED_FACTOR ile belirlenen hızda koşar.
+- INITIAL_PROGRAM: tüm kavşaklar simülasyona bu planla başlar (ör. fixed).
+- RUN_ID: SUMO çıktı dosyalarının önüne eklenir (--output-prefix).
+- MEASURE_EDGES_FILE: kavşak başına ek ölçüm yolları (kısa yol parçaları için).
 """
 import json
 import os
@@ -23,11 +26,14 @@ TOPIC_RAW = os.getenv("TOPIC_RAW", "traffic-raw")
 TOPIC_COMMANDS = os.getenv("TOPIC_COMMANDS", "signal-commands")
 TOPIC_APPLIED = os.getenv("TOPIC_APPLIED", "signal-applied")
 SUMO_BINARY = os.getenv("SUMO_BINARY", "sumo-gui")        # ekransız çalıştırmak için: sumo
-SUMO_CONFIG = os.getenv("SUMO_CONFIG", "sumo/osm.sumocfg")
-SEED = int(os.getenv("SEED", "42"))
+SUMO_CONFIG = os.getenv("SUMO_CONFIG", "sumo/scenarios/normal.sumocfg")
+SEED = int(os.getenv("SEED", "1"))
 PUBLISH_EVERY_STEPS = int(os.getenv("PUBLISH_EVERY_STEPS", "1"))
-MAX_STEPS = int(os.getenv("MAX_STEPS", "3600"))
+MAX_STEPS = int(os.getenv("MAX_STEPS", "4200"))
 SPEED_FACTOR = float(os.getenv("SPEED_FACTOR", "1"))      # 1 = gerçek zaman, 5 = 5 kat hızlı, 0 = sınırsız
+INITIAL_PROGRAM = os.getenv("INITIAL_PROGRAM", "")        # ör. fixed; boşsa dokunulmaz
+RUN_ID = os.getenv("RUN_ID", "")                          # ör. adaptive_s1_seed2
+MEASURE_EDGES_FILE = os.getenv("MEASURE_EDGES_FILE", "bridge/measure_edges.json")
 CREATE_TEST_PROGRAMS = os.getenv("CREATE_TEST_PROGRAMS", "0") == "1"
 TEST_PROGRAM_IDS = os.getenv("TEST_PROGRAM_IDS", "fixed,high").split(",")
 
@@ -58,10 +64,35 @@ def create_command_consumer():
     return consumer
 
 
-def collect_tls_metrics(tls_id):
-    """Bir kavşağın kontrol ettiği şeritlerden göstergeleri toplar."""
-    lanes = sorted(set(traci.trafficlight.getControlledLanes(tls_id)))
+def load_measure_edges(path):
+    """Kavşak başına ek ölçüm yollarını okur. Dosya yoksa boş döner."""
+    if not os.path.exists(path):
+        print(f"Ek olcum yolu dosyasi yok ({path}), sadece kavsak seritleri kullanilacak.")
+        return {}
+    with open(path, encoding="utf-8") as f:
+        data = json.load(f)
+    return {k: v for k, v in data.items() if not k.startswith("_")}
 
+
+def build_measured_lanes(tls_ids, extra_edges):
+    """Her kavşak için ölçülecek şeritler = kavşağın kendi şeritleri + ek yolların şeritleri."""
+    measured = {}
+    for tls_id in tls_ids:
+        lanes = set(traci.trafficlight.getControlledLanes(tls_id))
+        for edge_id in extra_edges.get(tls_id, []):
+            try:
+                lane_count = traci.edge.getLaneNumber(edge_id)
+            except traci.TraCIException:
+                print(f"UYARI: {edge_id} adli yol bulunamadi, atlaniyor.")
+                continue
+            lanes.update(f"{edge_id}_{i}" for i in range(lane_count))
+        measured[tls_id] = sorted(lanes)
+        print(f"{tls_id}: {len(measured[tls_id])} serit olculecek")
+    return measured
+
+
+def collect_tls_metrics(tls_id, lanes):
+    """Bir kavşağın ölçüm şeritlerinden göstergeleri toplar."""
     vehicle_count = 0
     queue_length = 0
     total_waiting = 0.0
@@ -111,9 +142,19 @@ def create_test_programs(tls_ids):
             new_logic = traci.trafficlight.Logic(program_id, base.type, 0, phases)
             traci.trafficlight.setProgramLogic(tls_id, new_logic)
 
-        # Eklemeden sonra kavşağı yine orijinal planında bırak
         traci.trafficlight.setProgram(tls_id, current_id)
         print(f"[TEST] {tls_id}: planlar = {sorted(available_programs(tls_id))}")
+
+
+def set_initial_program(tls_ids, program_id):
+    """Tüm kavşakları başlangıç planına geçirir."""
+    for tls_id in tls_ids:
+        if program_id in available_programs(tls_id):
+            traci.trafficlight.setProgram(tls_id, program_id)
+            print(f"{tls_id}: baslangic plani = {program_id}")
+        else:
+            print(f"UYARI: {tls_id} kavsaginda '{program_id}' plani yok! "
+                  f"Mevcut planlar: {sorted(available_programs(tls_id))}")
 
 
 def apply_command(command, tls_ids):
@@ -145,16 +186,24 @@ def main():
     producer = KafkaProducer(bootstrap_servers=KAFKA_BOOTSTRAP)
     consumer = create_command_consumer()
 
-    traci.start([SUMO_BINARY, "-c", SUMO_CONFIG,
-                 "--seed", str(SEED), "--start", "--quit-on-end"])
+    sumo_cmd = [SUMO_BINARY, "-c", SUMO_CONFIG,
+                "--seed", str(SEED), "--start", "--quit-on-end"]
+    if RUN_ID:
+        sumo_cmd += ["--output-prefix", f"{RUN_ID}_"]
+    print("SUMO komutu:", " ".join(sumo_cmd))
+    traci.start(sumo_cmd)
 
     tls_ids = traci.trafficlight.getIDList()
     step_length = traci.simulation.getDeltaT()
     print("Sinyalize kavşaklar:", tls_ids)
-    print(f"Adım süresi: {step_length} sn, hız: {SPEED_FACTOR}x")
+    print(f"Adım süresi: {step_length} sn, hız: {SPEED_FACTOR}x, en fazla {MAX_STEPS} adım")
 
     if CREATE_TEST_PROGRAMS:
         create_test_programs(tls_ids)
+    if INITIAL_PROGRAM:
+        set_initial_program(tls_ids, INITIAL_PROGRAM)
+
+    measured_lanes = build_measured_lanes(tls_ids, load_measure_edges(MEASURE_EDGES_FILE))
 
     step = 0
     sent = 0
@@ -168,7 +217,8 @@ def main():
             # 1) Ham veriyi gönder
             if step % PUBLISH_EVERY_STEPS == 0:
                 for tls_id in tls_ids:
-                    send_json(producer, TOPIC_RAW, tls_id, collect_tls_metrics(tls_id))
+                    send_json(producer, TOPIC_RAW, tls_id,
+                              collect_tls_metrics(tls_id, measured_lanes[tls_id]))
                     sent += 1
 
             # 2) Gelen komutları beklemeden kontrol et ve uygula
