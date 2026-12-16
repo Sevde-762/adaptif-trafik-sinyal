@@ -1,0 +1,228 @@
+{
+  "uid": "trafik-dashboard",
+  "title": "Adaptif Trafik Sinyal Kontrolu - Bostanci",
+  "tags": ["trafik", "sumo", "adaptif"],
+  "timezone": "browser",
+  "refresh": "5s",
+  "schemaVersion": 39,
+  "version": 1,
+  "time": { "from": "now-30m", "to": "now" },
+  "panels": [
+    {
+      "id": 1, "type": "stat", "title": "Anlik kuyruk - Ust kavsak",
+      "gridPos": { "x": 0, "y": 0, "w": 4, "h": 5 },
+      "datasource": { "type": "grafana-clickhouse-datasource", "uid": "clickhouse" },
+      "targets": [{
+        "refId": "A",
+        "datasource": { "type": "grafana-clickhouse-datasource", "uid": "clickhouse" },
+        "editorType": "sql", "format": 1, "queryType": "table",
+        "rawSql": "SELECT avg_queue_length AS kuyruk FROM traffic.traffic_metrics WHERE tls_id = 'GS_1570458616' ORDER BY window_end DESC LIMIT 1"
+      }],
+      "fieldConfig": { "defaults": { "unit": "none", "decimals": 1,
+        "thresholds": { "mode": "absolute", "steps": [
+          { "color": "green", "value": null }, { "color": "yellow", "value": 3 }, { "color": "red", "value": 8 } ] } }, "overrides": [] },
+      "options": { "colorMode": "background", "graphMode": "none", "textMode": "value",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false } }
+    },
+    {
+      "id": 2, "type": "stat", "title": "Anlik kuyruk - Alt kavsak",
+      "gridPos": { "x": 4, "y": 0, "w": 4, "h": 5 },
+      "datasource": { "type": "grafana-clickhouse-datasource", "uid": "clickhouse" },
+      "targets": [{
+        "refId": "A",
+        "datasource": { "type": "grafana-clickhouse-datasource", "uid": "clickhouse" },
+        "editorType": "sql", "format": 1, "queryType": "table",
+        "rawSql": "SELECT avg_queue_length AS kuyruk FROM traffic.traffic_metrics WHERE tls_id = 'GS_1568106160' ORDER BY window_end DESC LIMIT 1"
+      }],
+      "fieldConfig": { "defaults": { "unit": "none", "decimals": 1,
+        "thresholds": { "mode": "absolute", "steps": [
+          { "color": "green", "value": null }, { "color": "yellow", "value": 5 }, { "color": "red", "value": 12 } ] } }, "overrides": [] },
+      "options": { "colorMode": "background", "graphMode": "none", "textMode": "value",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false } }
+    },
+    {
+      "id": 3, "type": "stat", "title": "Anlik kuyruk - Sag kavsak",
+      "gridPos": { "x": 8, "y": 0, "w": 4, "h": 5 },
+      "datasource": { "type": "grafana-clickhouse-datasource", "uid": "clickhouse" },
+      "targets": [{
+        "refId": "A",
+        "datasource": { "type": "grafana-clickhouse-datasource", "uid": "clickhouse" },
+        "editorType": "sql", "format": 1, "queryType": "table",
+        "rawSql": "SELECT avg_queue_length AS kuyruk FROM traffic.traffic_metrics WHERE tls_id = 'GS_11781404280' ORDER BY window_end DESC LIMIT 1"
+      }],
+      "fieldConfig": { "defaults": { "unit": "none", "decimals": 1,
+        "thresholds": { "mode": "absolute", "steps": [
+          { "color": "green", "value": null }, { "color": "yellow", "value": 2 }, { "color": "red", "value": 6 } ] } }, "overrides": [] },
+      "options": { "colorMode": "background", "graphMode": "none", "textMode": "value",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false } }
+    },
+    {
+      "id": 4, "type": "stat", "title": "Aktif plan - Ust kavsak",
+      "gridPos": { "x": 12, "y": 0, "w": 4, "h": 5 },
+      "datasource": { "type": "grafana-clickhouse-datasource", "uid": "clickhouse" },
+      "targets": [{
+        "refId": "A",
+        "datasource": { "type": "grafana-clickhouse-datasource", "uid": "clickhouse" },
+        "editorType": "sql", "format": 1, "queryType": "table",
+        "rawSql": "SELECT program_id AS plan FROM traffic.traffic_metrics WHERE tls_id = 'GS_1570458616' ORDER BY window_end DESC LIMIT 1"
+      }],
+      "fieldConfig": { "defaults": { "mappings": [{ "type": "value", "options": {
+        "fixed": { "color": "blue", "index": 0, "text": "fixed" },
+        "high_main": { "color": "orange", "index": 1, "text": "high_main" },
+        "high_side": { "color": "purple", "index": 2, "text": "high_side" } } }],
+        "thresholds": { "mode": "absolute", "steps": [{ "color": "text", "value": null }] } }, "overrides": [] },
+      "options": { "colorMode": "background", "graphMode": "none", "textMode": "value",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "/.*/", "values": false } }
+    },
+    {
+      "id": 5, "type": "stat", "title": "Aktif plan - Alt kavsak",
+      "gridPos": { "x": 16, "y": 0, "w": 4, "h": 5 },
+      "datasource": { "type": "grafana-clickhouse-datasource", "uid": "clickhouse" },
+      "targets": [{
+        "refId": "A",
+        "datasource": { "type": "grafana-clickhouse-datasource", "uid": "clickhouse" },
+        "editorType": "sql", "format": 1, "queryType": "table",
+        "rawSql": "SELECT program_id AS plan FROM traffic.traffic_metrics WHERE tls_id = 'GS_1568106160' ORDER BY window_end DESC LIMIT 1"
+      }],
+      "fieldConfig": { "defaults": { "mappings": [{ "type": "value", "options": {
+        "fixed": { "color": "blue", "index": 0, "text": "fixed" },
+        "high_main": { "color": "orange", "index": 1, "text": "high_main" },
+        "high_side": { "color": "purple", "index": 2, "text": "high_side" } } }],
+        "thresholds": { "mode": "absolute", "steps": [{ "color": "text", "value": null }] } }, "overrides": [] },
+      "options": { "colorMode": "background", "graphMode": "none", "textMode": "value",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "/.*/", "values": false } }
+    },
+    {
+      "id": 6, "type": "stat", "title": "Aktif plan - Sag kavsak",
+      "gridPos": { "x": 20, "y": 0, "w": 4, "h": 5 },
+      "datasource": { "type": "grafana-clickhouse-datasource", "uid": "clickhouse" },
+      "targets": [{
+        "refId": "A",
+        "datasource": { "type": "grafana-clickhouse-datasource", "uid": "clickhouse" },
+        "editorType": "sql", "format": 1, "queryType": "table",
+        "rawSql": "SELECT program_id AS plan FROM traffic.traffic_metrics WHERE tls_id = 'GS_11781404280' ORDER BY window_end DESC LIMIT 1"
+      }],
+      "fieldConfig": { "defaults": { "mappings": [{ "type": "value", "options": {
+        "fixed": { "color": "blue", "index": 0, "text": "fixed" },
+        "high_main": { "color": "orange", "index": 1, "text": "high_main" },
+        "high_side": { "color": "purple", "index": 2, "text": "high_side" } } }],
+        "thresholds": { "mode": "absolute", "steps": [{ "color": "text", "value": null }] } }, "overrides": [] },
+      "options": { "colorMode": "background", "graphMode": "none", "textMode": "value",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "/.*/", "values": false } }
+    },
+    {
+      "id": 7, "type": "timeseries", "title": "Kuyruk uzunlugu (arac, pencere ortalamasi)",
+      "gridPos": { "x": 0, "y": 5, "w": 12, "h": 9 },
+      "datasource": { "type": "grafana-clickhouse-datasource", "uid": "clickhouse" },
+      "targets": [
+        { "refId": "A", "datasource": { "type": "grafana-clickhouse-datasource", "uid": "clickhouse" },
+          "editorType": "sql", "format": 1, "queryType": "table",
+          "rawSql": "SELECT window_end AS time, avg_queue_length AS \"Ust kavsak\" FROM traffic.traffic_metrics WHERE tls_id = 'GS_1570458616' AND $__timeFilter(window_end) ORDER BY time" },
+        { "refId": "B", "datasource": { "type": "grafana-clickhouse-datasource", "uid": "clickhouse" },
+          "editorType": "sql", "format": 1, "queryType": "table",
+          "rawSql": "SELECT window_end AS time, avg_queue_length AS \"Alt kavsak\" FROM traffic.traffic_metrics WHERE tls_id = 'GS_1568106160' AND $__timeFilter(window_end) ORDER BY time" },
+        { "refId": "C", "datasource": { "type": "grafana-clickhouse-datasource", "uid": "clickhouse" },
+          "editorType": "sql", "format": 1, "queryType": "table",
+          "rawSql": "SELECT window_end AS time, avg_queue_length AS \"Sag kavsak\" FROM traffic.traffic_metrics WHERE tls_id = 'GS_11781404280' AND $__timeFilter(window_end) ORDER BY time" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "none", "custom": { "lineWidth": 2, "fillOpacity": 10 } }, "overrides": [] },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "multi" } }
+    },
+    {
+      "id": 8, "type": "timeseries", "title": "Arac basina ortalama bekleme (sn)",
+      "gridPos": { "x": 12, "y": 5, "w": 12, "h": 9 },
+      "datasource": { "type": "grafana-clickhouse-datasource", "uid": "clickhouse" },
+      "targets": [
+        { "refId": "A", "datasource": { "type": "grafana-clickhouse-datasource", "uid": "clickhouse" },
+          "editorType": "sql", "format": 1, "queryType": "table",
+          "rawSql": "SELECT window_end AS time, round(avg_waiting_time / nullIf(avg_vehicle_count, 0), 1) AS \"Ust kavsak\" FROM traffic.traffic_metrics WHERE tls_id = 'GS_1570458616' AND $__timeFilter(window_end) ORDER BY time" },
+        { "refId": "B", "datasource": { "type": "grafana-clickhouse-datasource", "uid": "clickhouse" },
+          "editorType": "sql", "format": 1, "queryType": "table",
+          "rawSql": "SELECT window_end AS time, round(avg_waiting_time / nullIf(avg_vehicle_count, 0), 1) AS \"Alt kavsak\" FROM traffic.traffic_metrics WHERE tls_id = 'GS_1568106160' AND $__timeFilter(window_end) ORDER BY time" },
+        { "refId": "C", "datasource": { "type": "grafana-clickhouse-datasource", "uid": "clickhouse" },
+          "editorType": "sql", "format": 1, "queryType": "table",
+          "rawSql": "SELECT window_end AS time, round(avg_waiting_time / nullIf(avg_vehicle_count, 0), 1) AS \"Sag kavsak\" FROM traffic.traffic_metrics WHERE tls_id = 'GS_11781404280' AND $__timeFilter(window_end) ORDER BY time" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "s", "custom": { "lineWidth": 2, "fillOpacity": 10 } }, "overrides": [] },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "multi" } }
+    },
+    {
+      "id": 9, "type": "state-timeline", "title": "Sinyal plani zaman cizelgesi",
+      "gridPos": { "x": 0, "y": 14, "w": 12, "h": 8 },
+      "datasource": { "type": "grafana-clickhouse-datasource", "uid": "clickhouse" },
+      "targets": [
+        { "refId": "A", "datasource": { "type": "grafana-clickhouse-datasource", "uid": "clickhouse" },
+          "editorType": "sql", "format": 1, "queryType": "table",
+          "rawSql": "SELECT window_end AS time, program_id AS \"Ust kavsak\" FROM traffic.traffic_metrics WHERE tls_id = 'GS_1570458616' AND $__timeFilter(window_end) ORDER BY time" },
+        { "refId": "B", "datasource": { "type": "grafana-clickhouse-datasource", "uid": "clickhouse" },
+          "editorType": "sql", "format": 1, "queryType": "table",
+          "rawSql": "SELECT window_end AS time, program_id AS \"Alt kavsak\" FROM traffic.traffic_metrics WHERE tls_id = 'GS_1568106160' AND $__timeFilter(window_end) ORDER BY time" },
+        { "refId": "C", "datasource": { "type": "grafana-clickhouse-datasource", "uid": "clickhouse" },
+          "editorType": "sql", "format": 1, "queryType": "table",
+          "rawSql": "SELECT window_end AS time, program_id AS \"Sag kavsak\" FROM traffic.traffic_metrics WHERE tls_id = 'GS_11781404280' AND $__timeFilter(window_end) ORDER BY time" }
+      ],
+      "fieldConfig": { "defaults": { "mappings": [{ "type": "value", "options": {
+        "fixed": { "color": "blue", "index": 0, "text": "fixed" },
+        "high_main": { "color": "orange", "index": 1, "text": "high_main" },
+        "high_side": { "color": "purple", "index": 2, "text": "high_side" },
+        "0": { "color": "gray", "index": 3, "text": "0 (actuated)" } } }],
+        "thresholds": { "mode": "absolute", "steps": [{ "color": "gray", "value": null }] } }, "overrides": [] },
+      "options": { "showValue": "never", "mergeValues": true, "rowHeight": 0.8,
+        "legend": { "displayMode": "list", "placement": "bottom" } }
+    },
+    {
+      "id": 10, "type": "table", "title": "Son plan degistirme kararlari",
+      "gridPos": { "x": 12, "y": 14, "w": 12, "h": 8 },
+      "datasource": { "type": "grafana-clickhouse-datasource", "uid": "clickhouse" },
+      "targets": [{
+        "refId": "A",
+        "datasource": { "type": "grafana-clickhouse-datasource", "uid": "clickhouse" },
+        "editorType": "sql", "format": 1, "queryType": "table",
+        "rawSql": "SELECT decided_at AS \"Karar zamani\", multiIf(tls_id = 'GS_1570458616', 'Ust', tls_id = 'GS_1568106160', 'Alt', tls_id = 'GS_11781404280', 'Sag', tls_id) AS \"Kavsak\", previous_program_id AS \"Eski plan\", program_id AS \"Yeni plan\", density_level AS \"Seviye\", reason AS \"Sebep\" FROM traffic.signal_decisions WHERE $__timeFilter(decided_at) ORDER BY decided_at DESC LIMIT 50"
+      }],
+      "fieldConfig": { "defaults": {}, "overrides": [] },
+      "options": { "showHeader": true }
+    },
+    {
+      "id": 11, "type": "timeseries", "title": "Uctan uca gecikme (SUMO veri uretimi -> karar uygulanmasi)",
+      "gridPos": { "x": 0, "y": 22, "w": 12, "h": 8 },
+      "datasource": { "type": "grafana-clickhouse-datasource", "uid": "clickhouse" },
+      "targets": [{
+        "refId": "A",
+        "datasource": { "type": "grafana-clickhouse-datasource", "uid": "clickhouse" },
+        "editorType": "sql", "format": 1, "queryType": "table",
+        "rawSql": "SELECT applied_at AS time, e2e_latency_ms AS \"Gecikme (ms)\" FROM traffic.signal_applied WHERE status = 'applied' AND e2e_latency_ms < 60000 AND $__timeFilter(applied_at) ORDER BY time"
+      }],
+      "fieldConfig": { "defaults": { "unit": "ms", "custom": { "drawStyle": "points", "pointSize": 8 } }, "overrides": [] },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "single" } }
+    },
+    {
+      "id": 12, "type": "stat", "title": "Ortalama uctan uca gecikme",
+      "gridPos": { "x": 12, "y": 22, "w": 4, "h": 8 },
+      "datasource": { "type": "grafana-clickhouse-datasource", "uid": "clickhouse" },
+      "targets": [{
+        "refId": "A",
+        "datasource": { "type": "grafana-clickhouse-datasource", "uid": "clickhouse" },
+        "editorType": "sql", "format": 1, "queryType": "table",
+        "rawSql": "SELECT round(avg(e2e_latency_ms)) AS ortalama FROM traffic.signal_applied WHERE status = 'applied' AND e2e_latency_ms < 60000 AND $__timeFilter(applied_at)"
+      }],
+      "fieldConfig": { "defaults": { "unit": "ms",
+        "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "yellow", "value": 5000 }, { "color": "red", "value": 10000 }] } }, "overrides": [] },
+      "options": { "colorMode": "value", "graphMode": "none", "textMode": "value",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false } }
+    },
+    {
+      "id": 13, "type": "timeseries", "title": "Islenen kayit / saniye (Spark)",
+      "gridPos": { "x": 16, "y": 22, "w": 8, "h": 8 },
+      "datasource": { "type": "grafana-clickhouse-datasource", "uid": "clickhouse" },
+      "targets": [{
+        "refId": "A",
+        "datasource": { "type": "grafana-clickhouse-datasource", "uid": "clickhouse" },
+        "editorType": "sql", "format": 1, "queryType": "table",
+        "rawSql": "SELECT window_end AS time, sum(sample_count) / any(dateDiff('second', window_start, window_end)) AS \"Kayit/sn\" FROM traffic.traffic_metrics WHERE $__timeFilter(window_end) GROUP BY window_end ORDER BY time"
+      }],
+      "fieldConfig": { "defaults": { "unit": "none", "custom": { "lineWidth": 2, "fillOpacity": 10 } }, "overrides": [] },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "single" } }
+    }
+  ]
+}
