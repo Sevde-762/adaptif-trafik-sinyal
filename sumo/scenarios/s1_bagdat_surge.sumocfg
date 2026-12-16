@@ -7,6 +7,11 @@
         <route-files value="demand_normal.rou.xml,demand_surge_bagdat.rou.xml"/>
         <additional-files value="../tls/signal_plans.add.xml"/>
     </input>
+    <output>
+        <tripinfo-output value="tripinfos.xml"/>
+        <statistic-output value="stats.xml"/>
+        <queue-output value="queue.xml"/>
+    </output>
     <time>
         <begin value="0"/>
         <end value="4200"/>
@@ -19,5 +24,6 @@
     </random_number>
     <report>
         <no-step-log value="true"/>
+        <duration-log.statistics value="true"/>
     </report>
 </sumoConfiguration>
