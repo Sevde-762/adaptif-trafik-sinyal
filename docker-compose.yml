@@ -51,9 +51,10 @@ services:
       KAFKA_BOOTSTRAP: kafka:29092
       TOPIC_RAW: traffic-raw
       TOPIC_METRICS: traffic-metrics
-      WINDOW_DURATION: 10 seconds
-      WATERMARK_DELAY: 2 seconds
-      TRIGGER_INTERVAL: 2 seconds
+      # Pencere = 10 simulasyon saniyesi / SPEED_FACTOR (5x hiz icin 2 saniye)
+      WINDOW_DURATION: 2 seconds
+      WATERMARK_DELAY: 1 second
+      TRIGGER_INTERVAL: 1 second
     volumes:
       - ./spark/app:/opt/app
       - spark-ivy:/tmp/.ivy2

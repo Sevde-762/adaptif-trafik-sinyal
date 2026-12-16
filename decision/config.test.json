@@ -7,7 +7,7 @@
     "consecutive_windows": 1,
     "min_control_interval_s": 60,
     "program_normal": "fixed",
-    "program_high": "high"
+    "program_high": "high_main"
   },
   "overrides": {}
 }

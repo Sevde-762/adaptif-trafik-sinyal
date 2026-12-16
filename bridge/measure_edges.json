@@ -1,6 +1,6 @@
 {
-  "_aciklama": "Kavsak basina, kendi seritlerine EK olarak kuyrugu olculecek yol parcalari (edge ID). Kavsaga giren son parcalar cok kisa (8 m) oldugu icin bir onceki parcalar eklendi. Eslesme Feyza ile teyit edilecek.",
-  "GS_1568106160": ["139716490"],
-  "GS_11781404280": ["1422691302#0"],
-  "GS_1570458616": []
+  "_aciklama": "Kavsak basina, kendi seritlerine EK olarak kuyrugu olculecek yol parcalari (edge ID). Kavsaga giren son parcalar cok kisa oldugu icin gerisindeki parcalar eklendi. Kaynak: analysis/esik_analizi.md",
+  "GS_1570458616": ["1239892256#5"],
+  "GS_1568106160": ["139716490", "1505133141#0"],
+  "GS_11781404280": ["1422691302#0", "154171411"]
 }

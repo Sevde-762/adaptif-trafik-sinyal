@@ -1,13 +1,29 @@
 {
   "default": {
     "metric": "avg_queue_length",
-    "low_max": 2.0,
-    "high_enter": 6.0,
-    "high_exit": 4.0,
+    "low_max": 3.0,
+    "high_enter": 8.0,
+    "high_exit": 5.0,
     "consecutive_windows": 3,
-    "min_control_interval_s": 60,
+    "min_control_interval_s": 180,
     "program_normal": "fixed",
-    "program_high": "high"
+    "program_high": "high_main"
   },
-  "overrides": {}
+  "overrides": {
+    "GS_1570458616": {
+      "low_max": 3.0,
+      "high_enter": 8.0,
+      "high_exit": 5.0
+    },
+    "GS_1568106160": {
+      "low_max": 5.0,
+      "high_enter": 12.0,
+      "high_exit": 8.0
+    },
+    "GS_11781404280": {
+      "low_max": 2.0,
+      "high_enter": 6.0,
+      "high_exit": 4.0
+    }
+  }
 }

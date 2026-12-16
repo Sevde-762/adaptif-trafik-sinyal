@@ -226,3 +226,9 @@ __marimo__/
 sumo/tripinfos.xml
 sumo/stats.xml
 sumo/edgeData.xml
+# Senaryo dosyalari on eksiz calistirilinca olusan ciktilar
+sumo/scenarios/tripinfos.xml
+sumo/scenarios/stats.xml
+sumo/scenarios/queue.xml
+# Test kosularinin ciktilari (RUN_ID=test_...)
+results/test_*

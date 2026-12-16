@@ -1,5 +1,5 @@
 """
-sumo-bridge (2.1 sürüm)
+sumo-bridge (2.2 sürüm)
 - SUMO'yu TraCI ile çalıştırır, her adımda sinyalize kavşakların durumunu
   okuyup traffic-raw topic'ine JSON olarak gönderir.
 - signal-commands topic'ini dinler; gelen plan değiştirme komutlarını
@@ -7,7 +7,8 @@ sumo-bridge (2.1 sürüm)
   topic'ine yazar (uçtan uca gecikme ölçümü için).
 - Simülasyon, SPEED_FACTOR ile belirlenen hızda koşar.
 - INITIAL_PROGRAM: tüm kavşaklar simülasyona bu planla başlar (ör. fixed).
-- RUN_ID: SUMO çıktı dosyalarının önüne eklenir (--output-prefix).
+- RUN_ID + OUTPUT_DIR: SUMO çıktı dosyalarının önüne eklenir (--output-prefix).
+  OUTPUT_DIR, senaryo (sumocfg) dosyasının bulunduğu klasöre göre çözülür.
 - MEASURE_EDGES_FILE: kavşak başına ek ölçüm yolları (kısa yol parçaları için).
 """
 import json
@@ -33,9 +34,10 @@ MAX_STEPS = int(os.getenv("MAX_STEPS", "4200"))
 SPEED_FACTOR = float(os.getenv("SPEED_FACTOR", "1"))      # 1 = gerçek zaman, 5 = 5 kat hızlı, 0 = sınırsız
 INITIAL_PROGRAM = os.getenv("INITIAL_PROGRAM", "")        # ör. fixed; boşsa dokunulmaz
 RUN_ID = os.getenv("RUN_ID", "")                          # ör. adaptive_s1_seed2
+OUTPUT_DIR = os.getenv("OUTPUT_DIR", "../../results/")    # sumocfg klasörüne göre
 MEASURE_EDGES_FILE = os.getenv("MEASURE_EDGES_FILE", "bridge/measure_edges.json")
 CREATE_TEST_PROGRAMS = os.getenv("CREATE_TEST_PROGRAMS", "0") == "1"
-TEST_PROGRAM_IDS = os.getenv("TEST_PROGRAM_IDS", "fixed,high").split(",")
+TEST_PROGRAM_IDS = os.getenv("TEST_PROGRAM_IDS", "fixed,high_main").split(",")
 
 
 def now_ms():
@@ -62,6 +64,19 @@ def create_command_consumer():
     for tp in topic_partitions:
         consumer.position(tp)   # "sondan başla" konumunu hemen sabitle
     return consumer
+
+
+def build_output_prefix():
+    """RUN_ID varsa SUMO'ya verilecek çıktı ön ekini hazırlar ve klasörü oluşturur."""
+    if not RUN_ID:
+        return None
+    prefix = f"{OUTPUT_DIR}{RUN_ID}_"
+    # SUMO göreli yolu sumocfg'nin klasörüne göre çözer; klasörü biz de aynı şekilde buluruz
+    config_dir = os.path.dirname(os.path.abspath(SUMO_CONFIG))
+    output_folder = os.path.normpath(os.path.join(config_dir, OUTPUT_DIR))
+    os.makedirs(output_folder, exist_ok=True)
+    print(f"Cikti klasoru: {output_folder}")
+    return prefix
 
 
 def load_measure_edges(path):
@@ -127,7 +142,7 @@ def available_programs(tls_id):
 
 
 def create_test_programs(tls_ids):
-    """TEST AMAÇLI: mevcut planın kopyasını fixed/high gibi adlarla ekler."""
+    """TEST AMAÇLI: mevcut planın kopyasını verilen adlarla ekler (gerçek planlar yoksa)."""
     for tls_id in tls_ids:
         current_id = traci.trafficlight.getProgram(tls_id)
         logics = traci.trafficlight.getAllProgramLogics(tls_id)
@@ -188,8 +203,9 @@ def main():
 
     sumo_cmd = [SUMO_BINARY, "-c", SUMO_CONFIG,
                 "--seed", str(SEED), "--start", "--quit-on-end"]
-    if RUN_ID:
-        sumo_cmd += ["--output-prefix", f"{RUN_ID}_"]
+    output_prefix = build_output_prefix()
+    if output_prefix:
+        sumo_cmd += ["--output-prefix", output_prefix]
     print("SUMO komutu:", " ".join(sumo_cmd))
     traci.start(sumo_cmd)
 
