@@ -4,7 +4,40 @@
     "s1": "sumo/scenarios/s1_bagdat_surge.sumocfg",
     "s2": "sumo/scenarios/s2_cetinemec_closure.sumocfg"
   },
-  "seeds": [1, 2, 3],
+  "seeds": [
+    1,
+    2,
+    3
+  ],
   "results_dir": "results",
-  "sumo_binary": "sumo"
+  "sumo_binary": "sumo",
+  "methods": [
+    "fixed",
+    "adaptive"
+  ],
+  "demand_end_s": 3600,
+  "tls_approach_edges": {
+    "GS_1570458616": [
+      "712255012#0",
+      "143519312",
+      "1239892256#5"
+    ],
+    "GS_1568106160": [
+      "1565812486#0",
+      "143297485#3",
+      "139716490",
+      "1505133141#0"
+    ],
+    "GS_11781404280": [
+      "1239892256#0",
+      "1263160538#0",
+      "1422691302#0",
+      "154171411"
+    ]
+  },
+  "tls_names": {
+    "GS_1570458616": "ust",
+    "GS_1568106160": "alt",
+    "GS_11781404280": "sag"
+  }
 }
