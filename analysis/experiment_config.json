@@ -1,0 +1,10 @@
+{
+  "scenarios": {
+    "normal": "sumo/scenarios/normal.sumocfg",
+    "s1": "sumo/scenarios/s1_bagdat_surge.sumocfg",
+    "s2": "sumo/scenarios/s2_cetinemec_closure.sumocfg"
+  },
+  "seeds": [1, 2, 3],
+  "results_dir": "results",
+  "sumo_binary": "sumo"
+}
