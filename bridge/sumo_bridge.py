@@ -1,5 +1,5 @@
 """
-sumo-bridge (2.2 sürüm)
+sumo-bridge (2.3 sürüm)
 - SUMO'yu TraCI ile çalıştırır, her adımda sinyalize kavşakların durumunu
   okuyup traffic-raw topic'ine JSON olarak gönderir.
 - signal-commands topic'ini dinler; gelen plan değiştirme komutlarını
@@ -10,6 +10,7 @@ sumo-bridge (2.2 sürüm)
 - RUN_ID + OUTPUT_DIR: SUMO çıktı dosyalarının önüne eklenir (--output-prefix).
   OUTPUT_DIR, senaryo (sumocfg) dosyasının bulunduğu klasöre göre çözülür.
 - MEASURE_EDGES_FILE: kavşak başına ek ölçüm yolları (kısa yol parçaları için).
+- START_DELAY_S: başlamadan önce bekleme (Spark'ın hazır olması için).
 """
 import json
 import os
@@ -36,6 +37,7 @@ INITIAL_PROGRAM = os.getenv("INITIAL_PROGRAM", "")        # ör. fixed; boşsa d
 RUN_ID = os.getenv("RUN_ID", "")                          # ör. adaptive_s1_seed2
 OUTPUT_DIR = os.getenv("OUTPUT_DIR", "../../results/")    # sumocfg klasörüne göre
 MEASURE_EDGES_FILE = os.getenv("MEASURE_EDGES_FILE", "bridge/measure_edges.json")
+START_DELAY_S = float(os.getenv("START_DELAY_S", "0"))    # başlamadan önce bekleme
 CREATE_TEST_PROGRAMS = os.getenv("CREATE_TEST_PROGRAMS", "0") == "1"
 TEST_PROGRAM_IDS = os.getenv("TEST_PROGRAM_IDS", "fixed,high_main").split(",")
 
@@ -198,6 +200,10 @@ def apply_command(command, tls_ids):
 
 
 def main():
+    if START_DELAY_S > 0:
+        print(f"Diger servislerin hazir olmasi icin {START_DELAY_S:.0f} sn bekleniyor...")
+        time.sleep(START_DELAY_S)
+
     producer = KafkaProducer(bootstrap_servers=KAFKA_BOOTSTRAP)
     consumer = create_command_consumer()
 

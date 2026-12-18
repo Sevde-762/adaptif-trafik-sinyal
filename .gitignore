@@ -232,3 +232,5 @@ sumo/scenarios/stats.xml
 sumo/scenarios/queue.xml
 # Test kosularinin ciktilari (RUN_ID=test_...)
 results/test_*
+# Proje ayarlari (.env) GitHub'a gitmeli; gercek sifre icermiyor
+!.env

@@ -30,13 +30,17 @@ services:
     depends_on:
       kafka:
         condition: service_healthy
+    environment:
+      TOPIC_RAW: ${TOPIC_RAW:-traffic-raw}
+      TOPIC_METRICS: ${TOPIC_METRICS:-traffic-metrics}
+      TOPIC_COMMANDS: ${TOPIC_COMMANDS:-signal-commands}
+      TOPIC_APPLIED: ${TOPIC_APPLIED:-signal-applied}
     entrypoint: ["/bin/sh", "-c"]
     command:
       - |
-        /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:29092 --create --if-not-exists --topic traffic-raw --partitions 1 --replication-factor 1 &&
-        /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:29092 --create --if-not-exists --topic traffic-metrics --partitions 1 --replication-factor 1 &&
-        /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:29092 --create --if-not-exists --topic signal-commands --partitions 1 --replication-factor 1 &&
-        /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:29092 --create --if-not-exists --topic signal-applied --partitions 1 --replication-factor 1 &&
+        for t in $$TOPIC_RAW $$TOPIC_METRICS $$TOPIC_COMMANDS $$TOPIC_APPLIED; do
+          /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:29092 --create --if-not-exists --topic $$t --partitions 1 --replication-factor 1 || exit 1
+        done
         echo "Topic'ler hazir"
     restart: "no"
 
@@ -49,12 +53,11 @@ services:
         condition: service_completed_successfully
     environment:
       KAFKA_BOOTSTRAP: kafka:29092
-      TOPIC_RAW: traffic-raw
-      TOPIC_METRICS: traffic-metrics
-      # Pencere = 10 simulasyon saniyesi / SPEED_FACTOR (5x hiz icin 2 saniye)
-      WINDOW_DURATION: 2 seconds
-      WATERMARK_DELAY: 1 second
-      TRIGGER_INTERVAL: 1 second
+      TOPIC_RAW: ${TOPIC_RAW:-traffic-raw}
+      TOPIC_METRICS: ${TOPIC_METRICS:-traffic-metrics}
+      WINDOW_DURATION: ${WINDOW_DURATION:-2 seconds}
+      WATERMARK_DELAY: ${WATERMARK_DELAY:-1 second}
+      TRIGGER_INTERVAL: ${TRIGGER_INTERVAL:-1 second}
     volumes:
       - ./spark/app:/opt/app
       - spark-ivy:/tmp/.ivy2
@@ -66,15 +69,59 @@ services:
       /opt/app/stream_job.py
     restart: unless-stopped
 
+  decision-service:
+    build: ./decision
+    container_name: decision-service
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+    environment:
+      KAFKA_BOOTSTRAP: kafka:29092
+      TOPIC_METRICS: ${TOPIC_METRICS:-traffic-metrics}
+      TOPIC_COMMANDS: ${TOPIC_COMMANDS:-signal-commands}
+      DECISION_CONFIG: decision/config.json
+    volumes:
+      - ./decision:/app/decision
+    restart: unless-stopped
+
+  sumo-bridge:
+    build: ./bridge
+    container_name: sumo-bridge
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+      spark:
+        condition: service_started
+      decision-service:
+        condition: service_started
+    environment:
+      KAFKA_BOOTSTRAP: kafka:29092
+      TOPIC_RAW: ${TOPIC_RAW:-traffic-raw}
+      TOPIC_COMMANDS: ${TOPIC_COMMANDS:-signal-commands}
+      TOPIC_APPLIED: ${TOPIC_APPLIED:-signal-applied}
+      SUMO_BINARY: sumo
+      SUMO_CONFIG: ${SUMO_CONFIG:-sumo/scenarios/normal.sumocfg}
+      SEED: ${SEED:-1}
+      MAX_STEPS: ${MAX_STEPS:-4200}
+      SPEED_FACTOR: ${SPEED_FACTOR:-5}
+      INITIAL_PROGRAM: ${INITIAL_PROGRAM:-fixed}
+      RUN_ID: ${RUN_ID:-test_demo_normal}
+      START_DELAY_S: ${BRIDGE_START_DELAY_S:-60}
+    volumes:
+      - ./bridge:/app/bridge
+      - ./sumo:/app/sumo
+      - ./results:/app/results
+    restart: "no"
+
   clickhouse:
     image: clickhouse/clickhouse-server:24.8
     container_name: clickhouse
     ports:
       - "8123:8123"
     environment:
-      CLICKHOUSE_DB: traffic
-      CLICKHOUSE_USER: traffic
-      CLICKHOUSE_PASSWORD: traffic
+      CLICKHOUSE_DB: ${CLICKHOUSE_DB:-traffic}
+      CLICKHOUSE_USER: ${CLICKHOUSE_USER:-traffic}
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:-traffic}
     volumes:
       - clickhouse-data:/var/lib/clickhouse
       - ./clickhouse/init:/docker-entrypoint-initdb.d
@@ -92,8 +139,8 @@ services:
     ports:
       - "3000:3000"
     environment:
-      GF_SECURITY_ADMIN_USER: admin
-      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
       GF_INSTALL_PLUGINS: grafana-clickhouse-datasource
     volumes:
       - grafana-data:/var/lib/grafana
