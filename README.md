@@ -406,6 +406,7 @@ ve aynı analiz scriptiyle işlenmektedir.
 | Sistem | Uçtan uca gecikme | ClickHouse `signal_applied` tablosu |
 | Sistem | İşlenen kayıt/sn, akış sürekliliği | ClickHouse `traffic_metrics` tablosu |
 | Karşılaştırma | Yüzde değişim | `analysis/analyze_results.py` |
+
 **Metriklerin tanımları** (araç başına ortalama; yalnızca yolculuğunu tamamlayan araçlar):
 
 - **Bekleme süresi:** Aracın hızının 0,1 m/s'nin altında olduğu toplam süre (`waitingTime`).
