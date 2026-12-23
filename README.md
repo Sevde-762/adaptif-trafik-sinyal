@@ -538,27 +538,100 @@ iyileşme demektir (bekleme, kuyruk vb. için azalma; hız ve throughput için a
 
 ### 8.1 Sonuçların yorumu
 
-> 📝 **YAZILACAK:** Adaptif kontrolün neden yoğun senaryolarda işe yaradığı, normal senaryoda neden fark olmadığı (sistemin gereksiz müdahale etmemesi), S2'de standart sapmanın düşmesi (daha öngörülebilir trafik).
+Adaptif kontrolün yoğun senaryolarda işe yaramasının temel nedeni, sıkışmanın her iki senaryoda da belirli
+bir kavşağın ana yolunda yoğunlaşmasıdır. `high_main` planı aynı 90 sn'lik döngüde ana yola 39 sn yerine
+57 sn yeşil vererek bu yöndeki kapasiteyi yaklaşık %46 artırmakta, yan yollarda ise talep düşük olduğu için
+kısalan yeşil önemli bir kayba yol açmamaktadır. İyileşmenin S2'de (%38,3) S1'e (%12,1) göre çok daha büyük
+olması da bununla açıklanabilir: S2'de sorun tek bir kavşakta (alt) kapasitenin düşmesidir ve bu kavşağın ana
+yoluna verilen ek yeşil sorunu doğrudan hedefler. S1'de ise ek talep iki kavşağa dağılmakta ve Bağdat
+Caddesi'nin üç şeritli olduğu sağ kavşak zaten belirgin biçimde sıkışmadığı için iyileşmenin büyük kısmı
+üst kavşaktan gelmektedir.
+
+Normal senaryoda iki yöntem arasında anlamlı bir fark yoktur (tüm metriklerde değişim ±%2'nin içinde).
+Kuyruklar çoğunlukla eşiklerin altında kaldığı için karar servisi koşu başına ortalama yalnızca 3 kez plan
+değiştirmiştir (3 koşuda toplam 10). Bu, eşiklerin normal trafiğin p95 değerinin üzerine konmasının amacına
+ulaştığını göstermektedir: sistem gereksiz müdahale etmemekte ve normal trafikte zarar vermemektedir.
+
+Adaptif kontrol ortalamaların yanında değişkenliği de azaltmıştır. S2'de seyahat süresinin seed'ler
+arasındaki standart sapması 8,84 sn'den 1,38 sn'ye, maksimum kuyruğunki 59,2 m'den 15,5 m'ye düşmüştür.
+Sabit kontrolde sıkışmanın büyüklüğü araçların geliş sırasındaki rastgeleliğe çok duyarlıyken, adaptif
+kontrol kuyruk büyüdükçe müdahale ettiği için sonuç trafikten trafiğe daha az değişmekte, yani trafik daha
+öngörülebilir hale gelmektedir.
 
 ### 8.2 Throughput'un değişmemesi
 
-> 📝 **YAZILACAK:** Throughput'un iki yöntemde aynı çıkmasının nedeni: talep iki yöntemde de aynı ve ağ tamamen kilitlenmediği için tüm araçlar yolculuğunu tamamlıyor; adaptif kontrol aynı araçları daha az bekleterek geçiriyor.
+Throughput iki yöntemde aynı çıkmıştır (farklar %0,1'in altında). Bunun nedeni, ağa giren araç sayısının
+yalnızca senaryoya ve seed'e bağlı olması ve iki yöntemde de aynı olmasıdır. Ağ hiçbir koşuda tamamen
+kilitlenmediği için sabit kontrolde de araçların neredeyse tamamı yolculuğunu talep süresi içinde
+tamamlamaktadır. Dolayısıyla adaptif kontrol ağdan **daha fazla** araç geçirmemekte, **aynı araçları daha az
+bekleterek** geçirmektedir; bu fark bekleme, kuyruk ve seyahat süresi metriklerinde görülmektedir.
+Throughput'un iki yöntemi ayırt edebilmesi için talebin ağ kapasitesini aştığı ve sabit kontrolde
+araçların ağa giremediği (aşırı doygun) bir senaryo gerekirdi.
 
 ### 8.3 Plan salınımı
 
-> 📝 **YAZILACAK:** S2'de alt kavşakta planın yaklaşık 200 sn aralıklarla high_main ve fixed arasında gidip gelmesi: high_main kuyruğu hızla eritiyor, kuyruk çıkış eşiğinin altına inince fixed'e dönülüyor, talep sürdüğü için kuyruk yeniden birikiyor. Geçişler kurallara uygun; minimum kontrol aralığı salınımı sınırlıyor ama tamamen önlemiyor.
+S2'de alt kavşakta plan, yoğunluk dönemi boyunca yaklaşık 200 sn aralıklarla `high_main` ile `fixed` arasında
+gidip gelmektedir (S2'nin 3 koşusunda toplam 38 plan değişikliği). Mekanizma şöyledir: `high_main` devreye
+girince ana yoldaki kuyruk hızla erimekte, pencere ortalaması çıkış eşiğinin (`high_exit` = 8) altına inince
+ve 180 sn'lik minimum aralık dolunca plan `fixed`'e dönmektedir; ek talep sürdüğü için kuyruk kısa sürede
+yeniden birikmekte ve döngü tekrarlanmaktadır. Bu durum Şekil 4'teki adaptif eğrinin iniş çıkışlarında da
+görülmektedir.
+
+Geçişlerin her biri tanımlı kurallara uygundur ve bir hata değildir; ancak kuralların talebin **sürdüğünü**
+değil yalnızca **kuyruğun anlık durumunu** gördüğünü göstermektedir. Eşik analizinde (5.2) minimum kontrol
+aralığının 60 sn'den 180 sn'ye çıkarılması plan değişikliği sayısını yaklaşık yarıya indirmiştir; yani
+minimum aralık salınımı sınırlamakta ama tamamen önlememektedir. Salınım, araçların her geçişte kısa bir
+süre daha düşük yeşille karşılaşmasına yol açtığı için elde edilen iyileşmenin bir kısmını da tüketmektedir.
 
 ### 8.4 Gecikme ve gerçek zamanlılık
 
-> 📝 **YAZILACAK:** 8 sn'lik gecikmenin (simülasyonda yaklaşık 40 sn) sinyal kontrolü için kabul edilebilir olup olmadığı; pencere süresi ile gecikme ve kararlılık arasındaki denge (pencere kısalırsa gecikme azalır ama göstergeler daha gürültülü olur).
+Ölçülen uçtan uca gecikme ortalama 8,1 sn'dir (medyan ≈ 7,5 sn). Simülasyon 5 kat hızda çalıştığı için bu
+süre simülasyonda yaklaşık 40 sn'ye karşılık gelmektedir. Gecikmenin büyük kısmı (≈ 6 sn) Spark'ın bir
+pencereyi kapatmak için beklediği süreden gelmekte, kararın SUMO'da uygulanması ise yalnızca ≈ 120 ms
+sürmektedir; yani darboğaz iletim değil, pencere tabanlı toplamadır.
+
+Bu gecikme sinyal kontrolü için kabul edilebilir düzeydedir. Bir sinyal döngüsü 90 sn sürmekte ve karar
+zaten art arda 3 pencere (simülasyonda 30 sn) beklenerek verilmektedir; sıkışmalar ise 20–30 dakika
+sürmektedir. 40 sn'lik ek gecikme sistemin tepkisini yarım döngüden az geciktirmekte ve Şekil 4'te
+görüldüğü gibi sıkışmanın büyük kısmında devreye girmesini engellememektedir.
+
+Pencere süresi bir denge sorunudur. Pencere kısaltılırsa gecikme azalır ancak gösterge, ışığın kırmızı ve
+yeşil olduğu anlar arasındaki doğal dalgalanmadan daha çok etkilenir ve gereksiz plan değişikliği riski
+artar. Pencere uzatılırsa gösterge daha kararlı olur ama sistem daha geç tepki verir. Ardışık pencere koşulu
+ve histerezis, kısa pencerenin gürültüsünü dengelemek için kullanılmıştır.
 
 ### 8.5 Sınırlılıklar ve geliştirme önerileri
 
-> 📝 **YAZILACAK:** Sınırlılıklar: sentetik talep, yalnızca otomobil trafiği, iki plan arasında geçiş, tek gösterge (kuyruk), simülasyonun 5 kat hızda çalışması. Öneriler: fixed'e dönüş için daha uzun bekleme veya daha düşük çıkış eşiği (salınımı azaltmak için), high_side planının da kullanılması, birden fazla göstergenin birlikte kullanılması, kavşaklar arası koordinasyon.
+**Sınırlılıklar:**
+- **Sentetik talep:** Trafik talebi gerçek sayım verisine değil, kontrollü olarak belirlenmiş araç/saat
+  değerlerine dayanmaktadır. Sonuçlar mutlak değerler olarak değil, iki yöntemin aynı koşullardaki
+  karşılaştırması olarak yorumlanmalıdır.
+- **Yalnızca otomobil trafiği:** Yayalar, toplu taşıma ve iskeleye bağlı yaya/araç dalgaları modellenmemiştir.
+- **Temel planın seçimi:** Sabit plan (`fixed`) ana ve yan yola eşit yeşil vermektedir. Ana yolların daha fazla
+  trafik taşıdığı düşünüldüğünde, ortalama talebe göre ayarlanmış daha güçlü bir sabit plan farkı bir miktar
+  daraltabilirdi; raporlanan iyileşmenin bir kısmı temel planın bu özelliğinden kaynaklanıyor olabilir.
+- **Sınırlı kontrol seçenekleri:** Karar servisi yalnızca iki plan (`fixed` ve `high_main`) arasında geçiş
+  yapmakta ve tek bir göstergeye (pencere ortalama kuyruğu) bakmaktadır.
+- **Sınırlı örnek sayısı:** Her senaryo 3 seed ile koşturulmuştur; standart sapmalar küçük olsa da daha fazla
+  tekrar istatistiksel güveni artırırdı.
+- **Hızlandırılmış simülasyon:** Sistem 5 kat hızda çalıştırılmıştır; gerçek zamanlı (1x) çalışmada pencere
+  ve gecikme değerleri buna göre ölçeklenecektir.
+
+**Geliştirme önerileri:**
+- Salınımı azaltmak için `fixed`'e dönüşte daha uzun bekleme ya da daha düşük çıkış eşiği kullanılması.
+- Yan yol yoğunluğu için tanımlı `high_side` planının da karar kurallarına eklenmesi.
+- Kararlarda kuyruk ile birlikte bekleme süresi ve doluluk gibi birden fazla göstergenin kullanılması.
+- Birbirine yakın kavşaklar arasında koordinasyon (yeşil dalga, offset ayarı) yapılması.
+- Ortalama talebe göre optimize edilmiş bir sabit planla ek karşılaştırma yapılması.
 
 ### 8.6 Sonuç
 
-> 📝 **YAZILACAK:** 2–3 cümlelik kapanış: sistem tüm bileşenleriyle çalışıyor, yoğun senaryolarda belirgin iyileşme sağlıyor, normal trafikte zarar vermiyor.
+Geliştirilen sistem SUMO, Kafka, Spark Structured Streaming, karar servisi, ClickHouse ve Grafana
+bileşenleriyle uçtan uca çalışmakta ve tek bir `docker compose` komutuyla başlatılabilmektedir. Eşik tabanlı
+adaptif kontrol, yoğunluk ve bozulma senaryolarında araç başına bekleme süresini %12–38, ortalama kuyruğu
+%12–45 azaltırken normal trafikte sabit kontrolle aynı sonucu vermiştir. Sonuçlar, makine öğrenmesi
+kullanmadan, açık ve yorumlanabilir kurallarla da gerçek zamanlı veriye dayalı etkili bir sinyal kontrolü
+yapılabileceğini göstermektedir.
 
 ---
 
