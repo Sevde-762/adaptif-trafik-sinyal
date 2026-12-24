@@ -93,7 +93,11 @@ de sistem performansı (uçtan uca gecikme, işlenen kayıt/sn) açısından kar
 
 ### 2.1 Konum
 
-> 📝 **YAZILACAK:** Konumun tanıtımı ve neden seçildiği: Bostancı'da Bağdat Caddesi, Kasadar Sokak ve Çetin Emeç Bulvarı'nın oluşturduğu üçgen; kavşakların birbirine yakın olması ve trafiğin birbirini etkilemesi; Bağdat Caddesi ve iskele bağlantısı gibi gerçek yoğunluk kaynakları; incelenen diğer adaylar ve neden elendikleri (ör. Turgut Özal kavşağının dışarıda bırakılması).
+Simülasyon alanı olarak İstanbul'un Kadıköy ilçesinde, Bostancı'da Bağdat Caddesi, Kasadar Sokak ve Çetin Emeç Bulvarı'nın oluşturduğu üçgen bölge seçilmiştir. Bu üçgenin köşelerinde birbirine yakın üç sinyalize kavşak bulunur. Kavşaklar aynı yol halkasını paylaştığı için birinde oluşan kuyruk diğerlerine giren ve onlardan çıkan akışı doğrudan etkiler; bu nedenle bölge, birbirini etkileyen bağlantılı kavşaklar koşulunu sağlar.
+
+Bölgenin seçilmesinde gerçek yoğunluk kaynaklarına yakın olması da etkili olmuştur: Bağdat Caddesi Anadolu yakasının en yoğun ana arterlerinden biridir, Çetin Emeç Bulvarı ise sahil yolu ve Bostancı iskelesi bağlantısı nedeniyle yoğun trafik taşır. Bu yapı, bir yönde ani talep artışı (Bağdat Caddesi) ve bir yolda kapasite düşüşü (Çetin Emeç Bulvarı) gibi senaryoların gerçekçi biçimde kurulmasına olanak tanımıştır.
+
+Konum seçiminde Bağdat Caddesi üzerindeki farklı kavşak grupları da incelenmiştir. Bölgedeki Turgut Özal kavşağı ışığı, üçgenin dışında kaldığı ve diğer üç kavşakla aynı akış halkasına bağlı olmadığı için kapsam dışında bırakılmıştır.
 
 | Kavşak | SUMO kimliği | Konum |
 |---|---|---|
@@ -101,14 +105,18 @@ de sistem performansı (uçtan uca gecikme, işlenen kayıt/sn) açısından kar
 | Alt kavşak | `GS_1568106160` | Kasadar Sokak × Çetin Emeç Bulvarı |
 | Sağ kavşak | `GS_11781404280` | Çetin Emeç Bulvarı (Bostancı iskelesi yanı) |
 
-> 📝 **YAZILACAK:** Haritadan ve SUMO'dan ekran görüntüleri. Görüntüleri report/figures/ klasörüne aşağıdaki adlarla kaydedip satırların başındaki ve sonundaki yorum işaretlerini (<!-- ve -->) silin.
 
-<!-- ![Seçilen bölge (OpenStreetMap)](report/figures/konum_osm.png) -->
-<!-- ![SUMO ağı ve üç kavşak](report/figures/sumo_ag.png) -->
+![Seçilen bölge (OpenStreetMap)](report/figures/konum_osm.png)
+
+![SUMO ağı ve üç kavşak](report/figures/sumo_ag.png)
 
 ### 2.2 Ağın oluşturulması
 
-> 📝 **YAZILACAK:** OSM Web Wizard ile ağın nasıl oluşturulduğu: seçilen alan, yalnızca otomobil trafiği, SUMO 1.29.0, oluşan dosya (sumo/osm.net.xml.gz); OSM'den gelen varsayılan sinyal planı (program '0', actuated) yerine kendi planlarımızın kullanılması; kavşağa doğrudan giren yolların çok kısa olması nedeniyle kuyruğu doğru ölçmek için ek yaklaşım yollarının eklenmesi (bridge/measure_edges.json).
+Yol ağı, SUMO 1.29.0 ile gelen OSM Web Wizard aracı kullanılarak OpenStreetMap verisinden oluşturulmuştur. Haritada üç kavşağı ve çevresindeki yolları kapsayan alan seçilmiş, araç türü olarak yalnızca otomobil (passenger) işaretlenmiştir. Araç, bölgenin OSM verisini indirerek SUMO ağına (`sumo/osm.net.xml.gz`) dönüştürmüştür.
+
+OSM'den gelen sinyalize kavşaklar ağa trafiğe duyarlı (actuated) varsayılan bir sinyal planıyla (`0`) aktarılır. Sabit zamanlı ve adaptif kontrolün adil biçimde karşılaştırılabilmesi için bu plan kullanılmamış; her kavşak için kendi tanımladığımız planlar (`fixed`, `high_main`, `high_side`) ayrı bir dosyadan yüklenmiştir (bkz. Bölüm 3.3).
+
+OSM'den üretilen ağda kavşağa doğrudan giren yollar çoğu zaman yalnızca birkaç metre uzunluğundadır. Kuyruk yalnızca bu yollarda ölçülseydi, kuyruğun büyük bölümü daha geride biriktiği için gerçek kuyruk olduğundan küçük ölçülecekti. Bu nedenle her kavşak için kuyruğun biriktiği yaklaşım yolları belirlenmiş ve ölçüme eklenmiştir (`bridge/measure_edges.json`). Köprü, kavşağın kontrol ettiği şeritlerle birlikte bu yolların şeritlerini de ölçer.
 
 | Kavşak | Ek ölçülen yaklaşım yolları | Toplam ölçülen şerit |
 |---|---|---|
@@ -203,7 +211,11 @@ Tasarımda dikkat edilen noktalar:
 
 ### 4.1 Genel yapı
 
-> 📝 **YAZILACAK:** Mimarinin genel anlatımı: servis tabanlı yapı, her servisin ayrı bir Docker konteynerinde çalışması, tüm sistemin tek bir docker compose komutuyla başlatılması, ayarların .env ve config dosyalarından okunması (kod içine gömülmemesi).
+Sistem, her biri tek bir işten sorumlu yedi servisten oluşan servis tabanlı bir mimariyle tasarlanmıştır. Her servis ayrı bir Docker konteynerinde çalışır ve servislerin tamamı `docker-compose.yml` dosyasında tanımlanmıştır; bu sayede sistem tek bir `docker compose up` komutuyla, başka bir bilgisayarda da aynı biçimde başlatılabilir. Servisler birbirleriyle doğrudan değil, Kafka topic'leri üzerinden haberleşir. Bu gevşek bağlılık sayesinde bir servis değiştirildiğinde veya yeniden başlatıldığında diğerlerinin değiştirilmesi gerekmez.
+
+Döngü şu şekilde işler: SUMO köprüsü (`sumo-bridge`) simülasyondaki kavşakların durumunu okuyup Kafka'ya gönderir, Spark bu akışı kısa zaman pencerelerinde işleyerek kavşak göstergelerini üretir, karar servisi bu göstergelere eşik kurallarını uygulayarak gerekirse plan değiştirme komutu üretir ve köprü bu komutu SUMO'da uygular. Böylece veri simülasyondan çıkıp işlenir, karara dönüşür ve tekrar simülasyona geri beslenir. Tüm ara sonuçlar ClickHouse'ta saklanır ve Grafana panosunda gerçek zamanlı izlenir.
+
+Yapılandırma parametreleri kod içine gömülmemiştir. Simülasyon hızı, Spark pencere ayarları, topic adları, senaryo, seed ve kullanıcı bilgileri `.env` dosyasından; eşik değerleri `decision/config.json` dosyasından; ölçülecek yollar `bridge/measure_edges.json` dosyasından okunur. Docker Compose, `.env` dosyasındaki değerleri ilgili servislere ortam değişkeni olarak aktarır.
 
 ```mermaid
 flowchart LR
@@ -257,7 +269,29 @@ flowchart LR
 
 ### 4.2 Veri akışı
 
-> 📝 **YAZILACAK:** Bir ölçümün sistem içindeki yolculuğu adım adım: (1) köprü her simülasyon adımında kavşak başına bir kayıt üretir, (2) Spark kayıtları 2 sn'lik (simülasyonda 10 sn) pencerelerde toplar, (3) karar servisi pencere sonucuna göre plan seçer, (4) köprü komutu SUMO'da uygular ve zaman damgalarını signal-applied topic'ine yazar. Örnek bir traffic-raw mesajı (JSON) eklenebilir.
+Bir ölçümün sistemdeki yolculuğu dört adımda gerçekleşir:
+
+1. **Üretim:** `sumo-bridge`, her simülasyon adımında (1 simülasyon saniyesi) her kavşak için TraCI ile ölçülen şeritlerdeki araç sayısını, duran araç sayısını (kuyruk), toplam bekleme süresini, ortalama hızı, doluluğu ve kavşağın aktif planını okur. Bu değerler, üretildiği anın zaman damgasıyla (`produced_at_ms`) birlikte JSON olarak `traffic-raw` topic'ine gönderilir. Simülasyon gerçek zamanın 5 katı hızda çalıştığı için saniyede 3 kavşak × 5 adım = 15 kayıt üretilir.
+2. **Pencereleme:** Spark Structured Streaming, `traffic-raw` akışını okur ve kayıtları kavşak bazında 2 saniyelik zaman pencerelerinde gruplar. 5 kat hızda 2 saniye, simülasyonda 10 saniyeye karşılık gelir. Her pencere için ortalama ve maksimum kuyruk, ortalama bekleme, hız ve doluluk hesaplanarak `traffic-metrics` topic'ine yazılır. Geç gelen kayıtlar için 1 saniyelik watermark kullanılır.
+3. **Karar:** `decision-service`, `traffic-metrics` topic'ini dinler ve her pencere sonucunu ilgili kavşağın eşik kurallarına göre değerlendirir (bkz. Bölüm 5.1). Plan değişikliği gerekiyorsa, kaynak verinin zaman damgası ve kararın verildiği an ile birlikte `signal-commands` topic'ine bir komut yazar.
+4. **Uygulama:** `sumo-bridge`, her simülasyon adımında `signal-commands` topic'ini kontrol eder ve gelen komutu `traci.trafficlight.setProgram` ile SUMO'da uygular. Sonucu (uygulandı, bilinmeyen plan veya bilinmeyen kavşak) uygulama anının zaman damgasıyla birlikte `signal-applied` topic'ine yazar. Uçtan uca gecikme bu zaman damgalarından hesaplanır.
+
+Örnek bir `traffic-raw` mesajı:
+
+```json
+{
+  "tls_id": "GS_1568106160",
+  "sim_time": 1112.0,
+  "produced_at_ms": 1766068925123,
+  "vehicle_count": 21,
+  "queue_length": 14,
+  "total_waiting_time": 182.0,
+  "avg_speed": 1.85,
+  "occupancy": 0.37,
+  "program_id": "fixed",
+  "phase": 2
+}
+```
 
 **Spark'ın pencere başına ürettiği göstergeler:**
 
@@ -272,14 +306,40 @@ flowchart LR
 
 ### 4.3 Tasarım kararları
 
-> 📝 **YAZILACAK:** Önemli tasarım kararları ve gerekçeleri: (a) kararların Spark içinde değil ayrı bir serviste verilmesi (analiz ve kontrolün ayrılması, karar kurallarının bağımsız değiştirilebilmesi); (b) simülasyonun 5 kat hızda çalıştırılması ve pencere süresinin buna göre ayarlanması; (c) köprünün komutları okurken tüketici grubu yerine doğrudan bölüm ataması (assign) kullanması; (d) gecikmenin ölçülebilmesi için her mesajda zaman damgası taşınması; (e) ClickHouse'ta Kafka engine ve materialized view ile verinin ayrı bir servis yazmadan saklanması.
+**Analiz ve kontrolün ayrılması.** Kararlar Spark içinde değil, ayrı bir karar servisinde verilir. Spark yalnızca göstergeleri hesaplar; hangi göstergeye hangi eşikle bakılacağını bilmez. Böylece eşikler veya karar kuralları değiştirildiğinde Spark işine dokunmak gerekmez; karar servisi yeniden başlatılması kolay, küçük bir Python servisi olarak kalır. Karar servisi her kavşağın son plan değişikliği zamanı ve ardışık pencere sayacı gibi durum bilgilerini de tuttuğu için bu mantığın akış işleme katmanından ayrı olması daha sade bir tasarım sağlamıştır.
+
+**Simülasyon hızı ve pencere süresi.** Simülasyon gerçek zamanda çalışsaydı her deney koşusu 70 dakika sürecekti. Bu nedenle simülasyon gerçek zamanın 5 katı hızda çalıştırılmıştır. Spark pencereleri gerçek zamana göre çalıştığından pencere süresi de hıza göre ölçeklenmiştir: 2 saniyelik pencere simülasyonda 10 saniyeye karşılık gelir. İlk denemelerde kullanılan 10 saniyelik pencere simülasyonda 50 saniyeye denk geldiği ve kısa süreli kuyruk değişimlerini kaçırdığı için kısaltılmıştır.
+
+**Komutların okunması.** Köprü, her simülasyon adımında komut topic'ini beklemeden (zaman aşımı 0) kontrol eder. İlk sürümde Kafka tüketici grubu kullanılmış, ancak grup katılımı bu kadar kısa bekleme süreleriyle hiç tamamlanmadığı için komutlar okunamamıştır. Bu nedenle köprü tüketici grubu yerine topic bölümüne doğrudan bağlanır (assign) ve başlangıçta en son konuma geçer; böylece önceki koşulardan kalan eski komutları da okumaz.
+
+**Gecikmenin ölçülmesi.** Uçtan uca gecikmenin ölçülebilmesi için zaman damgaları mesajlarla birlikte taşınır: köprünün veriyi ürettiği an Spark'ın pencere sonucuna, oradan karar servisinin komutuna ve son olarak köprünün `signal-applied` kaydına aktarılır. Böylece her uygulanan komut için verinin üretilmesinden planın uygulanmasına kadar geçen süre doğrudan hesaplanabilir.
+
+**Verinin saklanması.** ClickHouse, Kafka topic'lerini Kafka tablo motoru ile doğrudan okur ve materialized view'lar aracılığıyla kalıcı tablolara yazar. Bu sayede Kafka'dan veritabanına veri aktarmak için ayrı bir servis yazılması gerekmemiştir. Tablolar ClickHouse ilk başlatıldığında `clickhouse/init/` klasöründeki SQL dosyalarıyla otomatik oluşturulur.
+
+**Koşular arası bağımsızlık.** Her deney koşusundan önce karar servisi yeniden başlatılır ve servis, simülasyon zamanının geri gittiğini (yeni koşu başladığını) gördüğünde kavşak durumlarını sıfırlar. Bu, bir koşunun durumunun bir sonraki koşunun kararlarını etkilemesini önler.
+
+**Bağımlılık sürümlerinin sabitlenmesi.** Temiz bir bilgisayarda yapılan kurulum testinde köprü konteynerindeki SUMO'nun açılamadığı görülmüştür. Sebep, SUMO'nun Python paketinin iki parçadan oluşmasıdır: `eclipse-sumo` programın kendisini, `sumo-data` ise yardımcı kütüphaneleri içerir. `eclipse-sumo 1.29.0` yalnızca "`sumo-data` 1.29.0 veya üstü" şartı koyduğundan, sonradan yayınlanan `sumo-data 1.29.0.1` sürümü kurulmuş; bu sürümde bir kütüphane dosyasının (`libFOX`) adı değiştiği için program bu dosyayı bulamamıştır. Önbellekteki eski imajla çalışan bilgisayarlarda sorun görünmemiştir. `bridge/Dockerfile` içinde `sumo-data==1.29.0` da sabitlenerek kurulumun her zaman aynı, birbiriyle uyumlu sürümlerle yapılması sağlanmıştır.
 
 ### 4.4 Gösterge paneli (Grafana)
 
-> 📝 **YAZILACAK:** Panodaki paneller: üç kavşağın anlık kuyruğu ve aktif planı, kuyruk ve araç başına bekleme grafikleri, sinyal planı zaman çizelgesi, karar tablosu, uçtan uca gecikme, işlenen kayıt/sn. Ekran görüntülerini report/figures/ klasörüne aşağıdaki adlarla kaydedip satırların başındaki ve sonundaki yorum işaretlerini silin.
+Sistemin anlık durumu Grafana panosundan izlenir. Pano, ClickHouse'taki tabloları sorgular ve 5 saniyede bir yenilenir. Veri kaynağı ve pano tanımı Grafana'nın provisioning özelliğiyle dosyalardan (`grafana/provisioning/`, `grafana/dashboards/trafik.json`) otomatik yüklendiği için sistem ilk açıldığında elle bir ayar yapmak gerekmez.
 
-<!-- ![Grafana panosu – üst kısım](report/figures/grafana_1.png) -->
-<!-- ![Grafana panosu – alt kısım](report/figures/grafana_2.png) -->
+Panoda şu paneller bulunur:
+
+- **Anlık kuyruk (3 panel):** Her kavşağın son penceredeki ortalama kuyruğu. Renkler, o kavşağın eşiklerine göre düşük (yeşil), orta (sarı) ve yüksek (kırmızı) yoğunluğu gösterir.
+- **Aktif plan (3 panel):** Her kavşakta o anda çalışan sinyal planı (`fixed` mavi, `high_main` turuncu).
+- **Kuyruk uzunluğu:** Üç kavşağın pencere ortalama kuyruğunun zaman içindeki değişimi.
+- **Araç başına ortalama bekleme:** Toplam bekleme süresinin araç sayısına bölünmesiyle elde edilen değerin zaman içindeki değişimi.
+- **Sinyal planı zaman çizelgesi:** Her kavşağın hangi zaman aralığında hangi planda olduğu. Plan değişiklikleri renkli bloklar olarak görülür.
+- **Son plan değiştirme kararları:** Karar zamanı, kavşak, eski ve yeni plan bilgilerini içeren tablo.
+- **Uçtan uca gecikme:** Uygulanan her komut için verinin üretilmesinden planın uygulanmasına kadar geçen süre ve ortalaması.
+- **İşlenen kayıt/saniye:** Spark'ın saniyede işlediği kayıt sayısı. Akışın kesintisiz sürdüğünü gösterir.
+
+Aşağıdaki görüntüler S2 senaryosunun (seed 3) adaptif koşusu sırasında alınmıştır.
+
+![Grafana panosu – üst kısım](report/figures/grafana_1.png)
+
+![Grafana panosu – alt kısım](report/figures/grafana_2.png)
 
 ---
 
@@ -287,7 +347,19 @@ flowchart LR
 
 ### 5.1 Karar kuralları
 
-> 📝 **YAZILACAK:** Karar servisinin çalışma mantığı: kullanılan gösterge (pencere ortalama kuyruğu), düşük/orta/yüksek seviyeler, histerezis (yüksek seviyeye giriş ve çıkış eşiklerinin farklı olması ve bunun neden gerektiği), ardışık pencere koşulu, minimum kontrol aralığı, yeni koşu başladığında (simülasyon zamanı geri gittiğinde) durumun sıfırlanması.
+Karar servisi, Spark'tan gelen her pencere sonucunu ilgili kavşağın eşikleriyle karşılaştırır. Kararda pencere boyunca ölçülen ortalama kuyruk uzunluğu (`avg_queue_length`, duran araç sayısı) kullanılır. Kuyruk, sinyal planının etkisini en doğrudan gösteren ve yorumlanması en kolay gösterge olduğu için seçilmiştir.
+
+Her kavşak için üç yoğunluk seviyesi tanımlanmıştır: kuyruk `low_max` değerine eşit veya altındaysa **düşük**, `high_enter` değerine ulaştığında **yüksek**, bu ikisinin arasında ise **orta** yoğunluk. Yüksek yoğunlukta kavşağın hedef planı `high_main`, düşük ve orta yoğunlukta ise `fixed` olur.
+
+**Histerezis.** Kavşak yüksek yoğunluğa `high_enter` eşiğiyle girer, ancak bu seviyeden çıkması için kuyruğun daha düşük olan `high_exit` eşiğinin altına inmesi gerekir. Giriş ve çıkış için tek bir eşik kullanılsaydı, kuyruk eşiğin çevresinde dalgalandığında seviye her pencerede değişecek ve plan sürekli gidip gelecekti. İki eşik arasındaki bu boşluk, küçük dalgalanmaların plan değişikliğine yol açmasını engeller.
+
+**Ardışık pencere koşulu.** Hedef plan aktif plandan farklı olduğunda plan hemen değiştirilmez; hedefin art arda 3 pencere boyunca (simülasyonda yaklaşık 30 saniye) aynı kalması beklenir. Böylece tek bir pencerede görülen anlık bir artış plan değişikliğine neden olmaz.
+
+**Minimum kontrol aralığı.** Bir kavşakta plan değiştirildikten sonra en az 180 simülasyon saniyesi boyunca yeni bir değişiklik yapılmaz. Bu süre, yeni planın kuyruk üzerindeki etkisinin görülmesine fırsat verir ve planların kısa aralıklarla değişmesini sınırlar.
+
+**Kavşak bazında eşikler.** Kavşakların büyüklüğü ve ölçülen şerit sayısı farklı olduğundan aynı kuyruk değeri her kavşakta aynı yoğunluğu ifade etmez. Bu nedenle varsayılan eşiklerin yanında her kavşak için ayrı eşikler tanımlanmıştır (aşağıdaki tablo; değerlerin nasıl seçildiği Bölüm 5.2'dedir). Örneğin 11 şeridin ölçüldüğü alt kavşakta eşikler daha yüksek tutulmuştur.
+
+**Koşuların ayrılması.** Karar servisi, gelen pencerelerde simülasyon zamanının geri gittiğini gördüğünde yeni bir koşunun başladığını anlar ve kavşak durumlarını (sayaçlar, son değişiklik zamanı) sıfırlar.
 
 ```mermaid
 stateDiagram-v2
@@ -308,7 +380,7 @@ stateDiagram-v2
 2. Hedef plan aktif plandan farklı olmalı ve **art arda 3 pencere** boyunca aynı kalmalıdır.
 3. Kavşaktaki son plan değişikliğinden bu yana en az **180 simülasyon saniyesi** geçmiş olmalıdır.
 
-> 📝 **YAZILACAK:** Yukarıdaki koşullara kısa bir örnek (ör. alt kavşakta kuyruk 3 pencere boyunca 12'nin üzerinde kaldı, son değişiklikten 180 sn geçmişti, plan high_main'e alındı).
+**Örnek.** S2 senaryosunun bir deneme koşusunda, Çetin Emeç Bulvarı'ndaki talep artışından sonra alt kavşağın ortalama kuyruğu art arda üç pencerede `high_enter` eşiği olan 12'nin üzerine çıkmıştır. Kavşakta daha önce plan değişikliği yapılmadığı için minimum kontrol aralığı koşulu da sağlanmış ve plan simülasyonun 1112. saniyesinde `high_main`'e alınmıştır. Kuyruk eridikten sonra art arda üç pencerede `high_exit` eşiği olan 8'in altında kalmış; son değişiklikten bu yana 180 saniyeden fazla geçtiği için plan 1332. saniyede yeniden `fixed`'e döndürülmüştür.
 
 **Kullanılan eşikler (`decision/config.json`):**
 
@@ -513,7 +585,15 @@ iyileşme demektir (bekleme, kuyruk vb. için azalma; hız ve throughput için a
 
 ### 7.2 Sistem performansı
 
-> 📝 **YAZILACAK:** Tabloların yorumu: gecikmenin yaklaşık 6 sn'sinin Spark'ın pencereyi kapatmak için beklediği süreden geldiği, kararın SUMO'da uygulanmasının ~120 ms sürdüğü, ölçülen 15 kayıt/sn'nin beklenen değerle (3 kavşak × 5 adım/sn) aynı olduğu, pencere sayılarının simülasyon süresiyle uyumlu olduğu (akışta kopma yok). Ayrıntılar ve sorgular: results/sistem_metrikleri.md
+Sistem metrikleri, 9 adaptif koşu sırasında ClickHouse'a kaydedilen verilerden hesaplanmıştır. Ölçümlerin ayrıntıları ve kullanılan sorgular [`results/sistem_metrikleri.md`](results/sistem_metrikleri.md) dosyasındadır.
+
+**Uçtan uca gecikme.** Toplam 76 plan değişikliğinde, verinin SUMO'da üretilmesinden planın SUMO'da uygulanmasına kadar geçen süre ortalama 8,08 saniye, medyan yaklaşık 7,5 saniyedir. Simülasyon 5 kat hızda çalıştığı için bu süre simülasyonda yaklaşık 40 saniyeye karşılık gelir. Gecikmenin yaklaşık 6 saniyesi Spark aşamasında oluşur. Bu süre bir işlem yavaşlığından değil, pencere tabanlı hesaplamanın doğasından kaynaklanır: Spark bir pencerenin sonucunu ancak pencere kapandıktan, watermark süresi dolduktan ve bir sonraki tetikleme geldikten sonra yazabilir (2 sn pencere + 1 sn watermark + 1 sn tetikleme). Kalan yaklaşık 2 saniye Kafka üzerinden aktarım, karar servisi ve köprünün komutu okuması için geçen süredir. Kararın verilmesinden planın SUMO'da uygulanmasına kadar geçen süre ise yalnızca 116–128 ms'dir.
+
+Normal senaryoda ortalama gecikme (9,16 sn) diğer senaryolardan biraz yüksek çıkmıştır. Bu senaryoda yalnızca 10 komut uygulandığı için birkaç yüksek değer ortalamayı daha fazla etkilemiştir; medyan değerler (7,40–7,61 sn) üç senaryoda birbirine çok yakındır. 20 saniyenin üzerindeki birkaç uç değer koşu başlangıçlarına denk gelmektedir. Bu nedenle sonuçların değerlendirilmesinde medyan ve p95 değerleri daha güvenilirdir; p95 değerleri yoğun senaryolarda 10 saniyenin altındadır.
+
+**İşlenen kayıt/saniye.** Köprü her simülasyon adımında kavşak başına bir kayıt ürettiği ve simülasyon saniyede 5 adım ilerlediği için beklenen kayıt hızı 3 × 5 = 15 kayıt/saniyedir. Spark'ın işlediği kayıt hızı üç senaryoda da tam olarak 15 kayıt/saniye ölçülmüştür; yani Spark gelen akışın gerisinde kalmamıştır.
+
+**Akış sürekliliği.** Her senaryoda 3 koşu ve 3 kavşak için toplam 3345–3381 pencere üretilmiştir. Bu, koşu ve kavşak başına yaklaşık 375 pencereye karşılık gelir ve simülasyon süresiyle uyumludur. İşlenen kayıt sayıları (33402–33720) da üretilen kayıt sayısıyla örtüşmektedir. Pencere başına kayıt sayısının 1'e düştüğü durumlar yalnızca koşuların başındaki ve sonundaki yarım pencerelerde görülmüştür. Bu sonuçlar, deneyler boyunca veri akışında kopma veya veri kaybı yaşanmadığını göstermektedir.
 
 **Uçtan uca gecikme** (SUMO'da verinin üretilmesinden planın SUMO'da uygulanmasına kadar, gerçek zaman):
 
@@ -704,6 +784,8 @@ SUMO çıktıları (`tripinfos`, `stats`, `queue`) `results/<RUN_ID>_` önekiyle
 | Grafana panelleri boş | Köprü 60 sn bekledikten sonra veri göndermeye başlar; zaman aralığını "Last 15 minutes" yapın. |
 | `port is already allocated` | 3000 veya 9092 portunu kullanan başka bir program kapatılmalıdır. |
 | Deney sırasında koşu durdu | Bilgisayar uyku moduna geçmiş olabilir; güç ayarlarından uyku modunu kapatın. |
+| Kurulum `ReadTimeoutError` ile duruyor | İnternet bağlantısı yavaş; SUMO paketleri (~160 MB) indirilirken zaman aşımı oluşmuştur. Komutu yeniden çalıştırın veya daha hızlı bir bağlantı kullanın. |
+| `libFOX ... cannot open shared object file` | Eski bir `bridge/Dockerfile` kullanılıyor; `sumo-data==1.29.0` sabitlenmiş güncel sürümle `docker compose build --no-cache sumo-bridge` çalıştırın. |
 
 ## 10. Deneyleri yeniden üretme
 
