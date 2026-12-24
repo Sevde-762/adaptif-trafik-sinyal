@@ -786,6 +786,7 @@ SUMO çıktıları (`tripinfos`, `stats`, `queue`) `results/<RUN_ID>_` önekiyle
 | Deney sırasında koşu durdu | Bilgisayar uyku moduna geçmiş olabilir; güç ayarlarından uyku modunu kapatın. |
 | Kurulum `ReadTimeoutError` ile duruyor | İnternet bağlantısı yavaş; SUMO paketleri (~160 MB) indirilirken zaman aşımı oluşmuştur. Komutu yeniden çalıştırın veya daha hızlı bir bağlantı kullanın. |
 | `libFOX ... cannot open shared object file` | Eski bir `bridge/Dockerfile` kullanılıyor; `sumo-data==1.29.0` sabitlenmiş güncel sürümle `docker compose build --no-cache sumo-bridge` çalıştırın. |
+| Spark "Current batch is falling behind" uyarısı | Bilgisayar yavaşsa Spark bir pencereyi tetikleme aralığından (1 sn) uzun sürede işler; veri kaybı olmaz, yalnızca gecikme biraz artar. Normaldir. |
 
 ## 10. Deneyleri yeniden üretme
 
