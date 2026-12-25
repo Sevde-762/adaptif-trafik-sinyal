@@ -103,10 +103,10 @@ Konum seçiminde Bağdat Caddesi üzerindeki farklı kavşak grupları da incele
 |---|---|---|
 | Üst kavşak | `GS_1570458616` | Bağdat Caddesi × Kasadar Sokak |
 | Alt kavşak | `GS_1568106160` | Kasadar Sokak × Çetin Emeç Bulvarı |
-| Sağ kavşak | `GS_11781404280` | Çetin Emeç Bulvarı (Bostancı iskelesi yanı) |
+| Sağ kavşak | `GS_11781404280` | Bağdat Caddesi × Bahçelerarası bağlantısı |
 
 
-![Seçilen bölge (OpenStreetMap)](report/figures/konum_osm.png)
+![Seçilen bölge ve üç kavşak (© OpenStreetMap katkıcıları)](report/figures/konum_osm.png)
 
 ![SUMO ağı ve üç kavşak](report/figures/sumo_ag.png)
 
@@ -349,7 +349,7 @@ Aşağıdaki görüntüler S2 senaryosunun (seed 3) adaptif koşusu sırasında 
 
 Karar servisi, Spark'tan gelen her pencere sonucunu ilgili kavşağın eşikleriyle karşılaştırır. Kararda pencere boyunca ölçülen ortalama kuyruk uzunluğu (`avg_queue_length`, duran araç sayısı) kullanılır. Kuyruk, sinyal planının etkisini en doğrudan gösteren ve yorumlanması en kolay gösterge olduğu için seçilmiştir.
 
-Her kavşak için üç yoğunluk seviyesi tanımlanmıştır: kuyruk `low_max` değerine eşit veya altındaysa **düşük**, `high_enter` değerine ulaştığında **yüksek**, bu ikisinin arasında ise **orta** yoğunluk. Yüksek yoğunlukta kavşağın hedef planı `high_main`, düşük ve orta yoğunlukta ise `fixed` olur.
+Her kavşak için üç yoğunluk seviyesi tanımlanmıştır: kuyruk `low_max` değerine eşit veya altındaysa **düşük**, `high_enter` değerine ulaştığında **yüksek**, bu ikisinin arasında ise **orta** yoğunluk. Yüksek yoğunlukta kavşağın hedef planı `high_main`, düşük yoğunlukta `fixed` olur; orta yoğunlukta mevcut plan korunur.
 
 **Histerezis.** Kavşak yüksek yoğunluğa `high_enter` eşiğiyle girer, ancak bu seviyeden çıkması için kuyruğun daha düşük olan `high_exit` eşiğinin altına inmesi gerekir. Giriş ve çıkış için tek bir eşik kullanılsaydı, kuyruk eşiğin çevresinde dalgalandığında seviye her pencerede değişecek ve plan sürekli gidip gelecekti. İki eşik arasındaki bu boşluk, küçük dalgalanmaların plan değişikliğine yol açmasını engeller.
 
@@ -376,11 +376,11 @@ stateDiagram-v2
 ```
 
 **Plan değişikliği koşulları:**
-1. Kavşağın yoğunluk seviyesi hedef planı belirler: YÜKSEK → `high_main`, diğerleri → `fixed`.
-2. Hedef plan aktif plandan farklı olmalı ve **art arda 3 pencere** boyunca aynı kalmalıdır.
+1. Kavşağın yoğunluk seviyesi hedef planı belirler: YÜKSEK → `high_main`, DÜŞÜK → `fixed`, ORTA → mevcut plan korunur.
+2. Hedef plan aktif plandan farklı olmalı ve kavşak **art arda 3 pencere** boyunca aynı seviyede (YÜKSEK veya DÜŞÜK) kalmalıdır.
 3. Kavşaktaki son plan değişikliğinden bu yana en az **180 simülasyon saniyesi** geçmiş olmalıdır.
 
-**Örnek.** S2 senaryosunun bir deneme koşusunda, Çetin Emeç Bulvarı'ndaki talep artışından sonra alt kavşağın ortalama kuyruğu art arda üç pencerede `high_enter` eşiği olan 12'nin üzerine çıkmıştır. Kavşakta daha önce plan değişikliği yapılmadığı için minimum kontrol aralığı koşulu da sağlanmış ve plan simülasyonun 1112. saniyesinde `high_main`'e alınmıştır. Kuyruk eridikten sonra art arda üç pencerede `high_exit` eşiği olan 8'in altında kalmış; son değişiklikten bu yana 180 saniyeden fazla geçtiği için plan 1332. saniyede yeniden `fixed`'e döndürülmüştür.
+**Örnek.** S2 senaryosunun bir deneme koşusunda, Çetin Emeç Bulvarı'ndaki talep artışından sonra alt kavşağın ortalama kuyruğu `high_enter` eşiği olan 12'ye ulaşmış ve kavşak art arda üç pencerede yüksek seviyede kalmıştır. Kavşakta daha önce plan değişikliği yapılmadığı için minimum kontrol aralığı koşulu da sağlanmış ve plan simülasyonun 1112. saniyesinde `high_main`'e alınmıştır. Kuyruk eridikten sonra art arda üç pencerede `low_max` eşiği olan 5 veya altında kalmış; son değişiklikten bu yana 180 saniyeden fazla geçtiği için plan 1332. saniyede yeniden `fixed`'e döndürülmüştür.
 
 **Kullanılan eşikler (`decision/config.json`):**
 
@@ -593,7 +593,7 @@ Normal senaryoda ortalama gecikme (9,16 sn) diğer senaryolardan biraz yüksek �
 
 **İşlenen kayıt/saniye.** Köprü her simülasyon adımında kavşak başına bir kayıt ürettiği ve simülasyon saniyede 5 adım ilerlediği için beklenen kayıt hızı 3 × 5 = 15 kayıt/saniyedir. Spark'ın işlediği kayıt hızı üç senaryoda da tam olarak 15 kayıt/saniye ölçülmüştür; yani Spark gelen akışın gerisinde kalmamıştır.
 
-**Akış sürekliliği.** Her senaryoda 3 koşu ve 3 kavşak için toplam 3345–3381 pencere üretilmiştir. Bu, koşu ve kavşak başına yaklaşık 375 pencereye karşılık gelir ve simülasyon süresiyle uyumludur. İşlenen kayıt sayıları (33402–33720) da üretilen kayıt sayısıyla örtüşmektedir. Pencere başına kayıt sayısının 1'e düştüğü durumlar yalnızca koşuların başındaki ve sonundaki yarım pencerelerde görülmüştür. Bu sonuçlar, deneyler boyunca veri akışında kopma veya veri kaybı yaşanmadığını göstermektedir.
+**Akış sürekliliği.** Her senaryoda 3 koşu ve 3 kavşak için toplam 3345–3381 pencere üretilmiştir. Bu, koşu ve kavşak başına yaklaşık 375 pencereye karşılık gelir ve simülasyon süresiyle uyumludur. Koşuların bitiş adımlarından hesaplanan üretilen kayıt sayısı normal (33711) ve S1 (33720) senaryolarında işlenen kayıt sayısıyla birebir aynıdır; S2'de ise 33420 kaydın 18'i (%0,05) pencerelerde görünmemektedir. Bu fark, watermark süresinden geç gelen kayıtların atılmasıyla açıklanabilir, ancak nedeni ayrıca doğrulanmamıştır. Pencere başına kayıt sayısının 1'e düştüğü durumlar yalnızca koşuların başındaki ve sonundaki yarım pencerelerde görülmüştür. Bu sonuçlar, deneyler boyunca veri akışında kopma yaşanmadığını göstermektedir.
 
 **Uçtan uca gecikme** (SUMO'da verinin üretilmesinden planın SUMO'da uygulanmasına kadar, gerçek zaman):
 
@@ -620,8 +620,9 @@ Normal senaryoda ortalama gecikme (9,16 sn) diğer senaryolardan biraz yüksek �
 
 Adaptif kontrolün yoğun senaryolarda işe yaramasının temel nedeni, sıkışmanın her iki senaryoda da belirli
 bir kavşağın ana yolunda yoğunlaşmasıdır. `high_main` planı aynı 90 sn'lik döngüde ana yola 39 sn yerine
-57 sn yeşil vererek bu yöndeki kapasiteyi yaklaşık %46 artırmakta, yan yollarda ise talep düşük olduğu için
-kısalan yeşil önemli bir kayba yol açmamaktadır. İyileşmenin S2'de (%38,3) S1'e (%12,1) göre çok daha büyük
+57 sn yeşil vererek bu yöndeki yeşil süreyi yaklaşık %46 artırmaktadır. Bunun bir bedeli vardır:
+S2'de Kasadar Sokak'tan alt kavşağa gelen araçların beklemesi 33,1 sn'den 43,3 sn'ye çıkmıştır (yaklaşık %31
+artış). Bu grup koşu başına ortalama 2139 aracın 137'si olduğu için toplam sonuç yine belirgin biçimde olumludur. İyileşmenin S2'de (%38,3) S1'e (%12,1) göre çok daha büyük
 olması da bununla açıklanabilir: S2'de sorun tek bir kavşakta (alt) kapasitenin düşmesidir ve bu kavşağın ana
 yoluna verilen ek yeşil sorunu doğrudan hedefler. S1'de ise ek talep iki kavşağa dağılmakta ve Bağdat
 Caddesi'nin üç şeritli olduğu sağ kavşak zaten belirgin biçimde sıkışmadığı için iyileşmenin büyük kısmı
@@ -652,8 +653,8 @@ araçların ağa giremediği (aşırı doygun) bir senaryo gerekirdi.
 
 S2'de alt kavşakta plan, yoğunluk dönemi boyunca yaklaşık 200 sn aralıklarla `high_main` ile `fixed` arasında
 gidip gelmektedir (S2'nin 3 koşusunda toplam 38 plan değişikliği). Mekanizma şöyledir: `high_main` devreye
-girince ana yoldaki kuyruk hızla erimekte, pencere ortalaması çıkış eşiğinin (`high_exit` = 8) altına inince
-ve 180 sn'lik minimum aralık dolunca plan `fixed`'e dönmektedir; ek talep sürdüğü için kuyruk kısa sürede
+girince ana yoldaki kuyruk hızla erimekte, pencere ortalaması art arda 3 pencere düşük eşikte (`low_max` = 5)
+veya altında kalınca ve 180 sn'lik minimum aralık dolunca plan `fixed`'e dönmektedir; ek talep sürdüğü için kuyruk kısa sürede
 yeniden birikmekte ve döngü tekrarlanmaktadır. Bu durum Şekil 4'teki adaptif eğrinin iniş çıkışlarında da
 görülmektedir.
 
@@ -698,7 +699,7 @@ ve histerezis, kısa pencerenin gürültüsünü dengelemek için kullanılmış
   ve gecikme değerleri buna göre ölçeklenecektir.
 
 **Geliştirme önerileri:**
-- Salınımı azaltmak için `fixed`'e dönüşte daha uzun bekleme ya da daha düşük çıkış eşiği kullanılması.
+- Salınımı azaltmak için `fixed`'e dönüşte daha uzun bekleme ya da daha düşük bir `low_max` eşiği kullanılması.
 - Yan yol yoğunluğu için tanımlı `high_side` planının da karar kurallarına eklenmesi.
 - Kararlarda kuyruk ile birlikte bekleme süresi ve doluluk gibi birden fazla göstergenin kullanılması.
 - Birbirine yakın kavşaklar arasında koordinasyon (yeşil dalga, offset ayarı) yapılması.
@@ -732,7 +733,7 @@ yapılabileceğini göstermektedir.
 1. Docker Desktop'u açın ve motorun çalıştığından emin olun (*Engine running*).
 2. Depoyu indirin ve klasöre girin:
    ```
-   git clone <depo-adresi>
+   git clone https://github.com/Sevde-762/adaptif-trafik-sinyal.git
    cd adaptif-trafik-sinyal
    ```
 3. Tüm sistemi başlatın:
